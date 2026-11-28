@@ -23,7 +23,8 @@ below to reproduce the full resource counts and run the coverage gate.
 
 ## Full integration and render
 
-Install Python 3.15, uv, jq, GNU `timeout` or `gtimeout`, Pandoc 3.14,
+Use Python 3.14 for the full integration and render. The verified run used
+Python 3.14.10. Install uv, jq, GNU `timeout` or `gtimeout`, Pandoc 3.14,
 pandoc-crossref v0.3.26b, and XeLaTeX with the
 [Template TeX packages](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/README.md#L565-L574).
 Set `POOLS_CHECKOUT` to the absolute path of this checkout. From its parent,
@@ -33,7 +34,7 @@ create and initialize the pinned runner.
 git clone https://github.com/docxology/template.git pools-template-runner
 cd pools-template-runner
 git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
-uv sync --locked --python 3.15
+uv sync --locked --python 3.14
 project=projects/working/template_pools_rules_tools
 mkdir -p projects/working
 git -C "$POOLS_CHECKOUT" worktree add --detach "$PWD/$project" HEAD
