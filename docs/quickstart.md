@@ -16,10 +16,11 @@ uv run python scripts/04_validate_strong_rules.py
 
 The standalone checkout exercises the readers' missing-resource behavior.
 The integration uses bundled `_template_resources/<layer>/templates/` if
-present, then looks for the shared layer in a Template checkout. A bare clone
-does not carry the shared resources. Its smoke run logs missing inputs and
-emits the results for that environment. Use the complete Template checkout
-below to reproduce the full resource counts and run the coverage gate.
+present, then uses the shared layer in the Template workspace layout. A bare
+clone has no shared resources. Its smoke run logs missing inputs and emits
+the results for that environment, including when the clone sits directly
+under a top-level directory such as `/workspace`. Use the complete Template
+checkout below to reproduce the full resource counts and run the coverage gate.
 
 ## Full integration and render
 

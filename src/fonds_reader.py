@@ -16,6 +16,7 @@ import pathlib
 
 import yaml
 
+from .project_paths import resource_templates_dir
 from .type_defs import (
     AllFondsResult,
     BibliographyFondResult,
@@ -41,18 +42,8 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def _repo_root() -> pathlib.Path:
-    """Return the repository root (4 levels above this file)."""
-    return pathlib.Path(__file__).resolve().parents[4]
-
-
 def _fonds_root() -> pathlib.Path:
-    bundled = (
-        pathlib.Path(__file__).resolve().parents[1] / "_template_resources" / "fonds" / "templates"
-    )
-    if bundled.is_dir():
-        return bundled
-    return _repo_root() / "fonds" / "templates"
+    return resource_templates_dir(pathlib.Path(__file__), "fonds")
 
 
 # Expose for test use (not part of the main public API)
