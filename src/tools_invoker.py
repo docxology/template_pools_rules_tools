@@ -2,7 +2,7 @@
 
 All functions use graceful fallbacks when paths are absent.
 
-Repo-root discovery: 4 levels up from this file.
+Bundled templates take precedence over shared Template resources.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from pathlib import PurePosixPath
 
 import yaml
 
+from .project_paths import resource_templates_dir
 from .type_defs import ToolEntry, ToolEntryWithValidation, ToolValidationResult
 
 __all__ = [
@@ -30,17 +31,8 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def _repo_root() -> pathlib.Path:
-    return pathlib.Path(__file__).resolve().parents[4]
-
-
 def _tools_root() -> pathlib.Path:
-    bundled = (
-        pathlib.Path(__file__).resolve().parents[1] / "_template_resources" / "tools" / "templates"
-    )
-    if bundled.is_dir():
-        return bundled
-    return _repo_root() / "tools" / "templates"
+    return resource_templates_dir(pathlib.Path(__file__), "tools")
 
 
 # Expose for test use (not part of the main public API)

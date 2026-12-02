@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 
 from src.fonds_reader import get_fonds_root
 from src.integration import run_integration_demo
+from src.project_paths import resource_templates_dir
 from src.rules_applier import get_rules_root
 from src.tools_invoker import get_tools_root
 
@@ -34,6 +35,34 @@ _RULES_OK = (get_rules_root() / "template_project_rules" / "rules.yaml").exists(
 ).exists()
 
 _TOOLS_OK = get_tools_root().is_dir()
+
+
+@pytest.mark.parametrize("layer", ["fonds", "rules", "tools"])
+def test_resource_templates_dir_in_shallow_standalone(layer: str) -> None:
+    project = pathlib.Path(__file__).anchor
+    module = pathlib.Path(project) / "workspace" / "pools-standalone" / "src" / "reader.py"
+    assert resource_templates_dir(module, layer) == (
+        module.parents[1] / "_template_resources" / layer / "templates"
+    )
+
+
+@pytest.mark.parametrize("layer", ["fonds", "rules", "tools"])
+def test_resource_templates_dir_prefers_bundled_then_shared(
+    tmp_path: pathlib.Path, layer: str
+) -> None:
+    project = tmp_path / "projects" / "working" / "pools"
+    module = project / "src" / "reader.py"
+    module.parent.mkdir(parents=True)
+    module.touch()
+    shared = tmp_path / layer / "templates"
+    shared.mkdir(parents=True)
+    bundled = project / "_template_resources" / layer / "templates"
+
+    assert resource_templates_dir(module, layer) == shared
+
+    bundled.mkdir(parents=True)
+
+    assert resource_templates_dir(module, layer) == bundled
 
 
 # ---------------------------------------------------------------------------

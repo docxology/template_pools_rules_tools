@@ -3,7 +3,7 @@
 Supports both soft (guideline) and strong (constraint) rules. All functions
 use graceful fallbacks when paths are absent.
 
-Repo-root discovery: 4 levels up from this file.
+Bundled templates take precedence over shared Template resources.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import pathlib
 
 import yaml
 
+from .project_paths import resource_templates_dir
 from .type_defs import (
     AllRulesResult,
     RuleSetResult,
@@ -37,17 +38,8 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def _repo_root() -> pathlib.Path:
-    return pathlib.Path(__file__).resolve().parents[4]
-
-
 def _rules_root() -> pathlib.Path:
-    bundled = (
-        pathlib.Path(__file__).resolve().parents[1] / "_template_resources" / "rules" / "templates"
-    )
-    if bundled.is_dir():
-        return bundled
-    return _repo_root() / "rules" / "templates"
+    return resource_templates_dir(pathlib.Path(__file__), "rules")
 
 
 # Expose for test use (not part of the main public API)
