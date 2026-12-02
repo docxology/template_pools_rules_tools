@@ -14,6 +14,9 @@ uv run python scripts/03_generate_manuscript.py
 uv run python scripts/04_validate_strong_rules.py
 ```
 
+To run this smoke check with CPython 3.15 on Linux x86-64, use
+`uv sync --locked --python 3.15 --extra dev` for the first command.
+
 The standalone checkout exercises the readers' missing-resource behavior.
 The integration uses bundled `_template_resources/<layer>/templates/` if
 present, then uses the shared layer in the Template workspace layout. A bare
