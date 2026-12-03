@@ -14,6 +14,23 @@ uv run python -m infrastructure.publishing.status_report \
   --project "$project" --config "$project/docs/manuscript/config.yaml" --write
 ```
 
-The generator at the pinned revision still writes a footer with the legacy
-path. Use the explicit command above when refreshing status. Preserve the
-tracked output from the previous release until preparing another release.
+After regeneration, review the generated status block and footer in
+`README.md`. Manuscript links should resolve under `docs/manuscript/`, and
+the footer should name `docs/manuscript/config.yaml` as the live configuration.
+Run the [offline link check](quickstart.md#full-integration-and-render) before
+staging the README.
+
+## Preparing a new edition
+
+Set the release version in the manuscript configuration, package metadata,
+and citation sidecars. Regenerate the dependency lock after the package
+version changes. Align the manuscript date with the citation release date.
+The concept DOI identifies the publication series. Use the new edition's
+DOI and record URL for the version-specific fields once they are assigned.
+
+Preserve the tracked output from the previous release until preparing
+another release. Build from the committed edition source using the
+[pinned integration and render](quickstart.md#full-integration-and-render).
+Check the PDF contents destinations, chapter HTML, and slide decks. Keep
+the validated reports, manifest, and checksums with the same reader bytes
+in the repository and release bundle.
