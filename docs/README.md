@@ -10,6 +10,5 @@ missing.
 - [Resource and output contracts](resource_contracts.md)
 - [Manuscript](manuscript/README.md)
 - [Publication and forks](publishing.md)
-- [Source modules](reference/source.md), [scripts](reference/scripts.md),
-  [tests](reference/tests.md), and [quantitative evidence](reference/data.md)
+- [Developer reference](reference/README.md) for source, scripts, tests, and evidence
 - [Backlog](TODO.md) and [historical implementation record](implementation_history.md)
