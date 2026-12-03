@@ -1,12 +1,12 @@
 {
   "figures": [
     {
-      "caption": "Three-layer resource architecture with the integration layer.",
+      "caption": "Illustrative resource counts across fonds, rules, and tools.",
       "filename": "architecture_overview.png",
       "generated_by": "src.figures.generate_architecture_overview",
       "label": "fig:architecture",
       "metadata": {
-        "alt_text": "Diagram showing fonds, rules, and tools feeding a shared integration layer."
+        "alt_text": "Three horizontal bar charts show sample counts for fonds, rules, and tools."
       }
     },
     {

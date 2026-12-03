@@ -10,11 +10,12 @@
 | **Affiliation** | ¹ Active Inference Institute |
 | **Correspondence** | daniel@activeinference.institute |
 | **ORCID** | [0000-0001-6232-9096](https://orcid.org/0000-0001-6232-9096) |
-| **Version** | 1.0.0 |
-| **Date** | 2026-07-10 |
+| **Version** | 2.0.0 (unreleased) |
+| **Source snapshot** | 2026-12-03 |
 | **License** | CC-BY-4.0 |
 | **Repository** | [Public template repository](https://github.com/docxology/template) |
-| **DOI** | 10.5281/zenodo.21298888 |
+| **Series DOI** | [10.5281/zenodo.21298888](https://doi.org/10.5281/zenodo.21298888) |
+| **Published v1.0.0 DOI** | [10.5281/zenodo.21298889](https://zenodo.org/records/21298889) |
 | **Keywords** | research software engineering, monorepo architecture, reproducibility, fonds, governance rules, tool discovery, graceful degradation |
 
 ---
