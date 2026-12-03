@@ -6,7 +6,7 @@
 ## Publication identity
 
 - Standalone repository: [docxology/template_pools_rules_tools](https://github.com/docxology/template_pools_rules_tools)
-- Config version: `1.0.0`
+- Intended / published version: `2.0.0 pending; last published 1.0.0`
 - Stable concept DOI: [10.5281/zenodo.21298888](https://doi.org/10.5281/zenodo.21298888)
 - Latest deposited version DOI: [10.5281/zenodo.21298889](https://zenodo.org/records/21298889)
 - Additional declared locations: none declared
