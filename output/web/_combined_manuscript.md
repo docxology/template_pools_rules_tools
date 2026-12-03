@@ -1,3 +1,7 @@
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-0-start-->
+```
+
 # Pools, Rules, and Tools: A Template-Integrated Resource Architecture
 
 **A Meta-Project Demonstrating Fonds, Rules, and Tools Integration in Research Software**
@@ -10,11 +14,12 @@
 | **Affiliation** | ¹ Active Inference Institute |
 | **Correspondence** | daniel@activeinference.institute |
 | **ORCID** | [0000-0001-6232-9096](https://orcid.org/0000-0001-6232-9096) |
-| **Version** | 1.0.0 |
-| **Date** | 2026-07-05 |
+| **Version** | 2.0.0 (unreleased) |
+| **Source snapshot** | 2026-12-03 |
 | **License** | CC-BY-4.0 |
 | **Repository** | [Public template repository](https://github.com/docxology/template) |
-| **DOI** | 10.5281/zenodo.21298888 |
+| **Series DOI** | [10.5281/zenodo.21298888](https://doi.org/10.5281/zenodo.21298888) |
+| **Published v1.0.0 DOI** | [10.5281/zenodo.21298889](https://zenodo.org/records/21298889) |
 | **Keywords** | research software engineering, monorepo architecture, reproducibility, fonds, governance rules, tool discovery, graceful degradation |
 
 ---
@@ -29,7 +34,7 @@ The author thanks the Active Inference Institute for hosting the public template
 
 ## Data Availability
 
-All source code, configuration files, and exemplar resources described in this paper are available in the [public template repository](https://github.com/docxology/template) under the `projects/templates/template_pools_rules_tools/` path. The integration pipeline is fully reproducible from source using `uv run python projects/templates/template_pools_rules_tools/scripts/02_run_integration.py` from the repository root. Generated manuscript variables are stored in `output/data/manuscript_variables.json` and injected at render time. Every figure in this manuscript, including the cover illustration, is likewise reproducible from source via `uv run python projects/templates/template_pools_rules_tools/scripts/05_generate_figures.py`, which writes directly to `manuscript/figures/`.
+All source code, configuration files, and exemplar resources described in this paper are available in the [public template repository](https://github.com/docxology/template) and the [standalone project repository](https://github.com/docxology/template_pools_rules_tools). The integration pipeline is fully reproducible from source using `uv run python projects/templates/template_pools_rules_tools/scripts/02_run_integration.py` from the repository root. Generated manuscript variables are stored in `output/data/manuscript_variables.json` and injected at render time. Every figure in this manuscript, including the cover illustration, is likewise reproducible from source via `uv run python projects/templates/template_pools_rules_tools/scripts/05_generate_figures.py`, which writes to `docs/manuscript/figures/` and publishes copies to `output/figures/`.
 
 ## Competing Interests
 
@@ -43,11 +48,15 @@ This exemplar targets full computational reproducibility for every quantitative 
 |---|---|---|
 | Integration counts (fonds/rules/tools) | `scripts/02_run_integration.py` | `tests/test_integration.py` end-to-end assertion |
 | Manuscript variable tokens | `scripts/03_generate_manuscript.py` | Rendered PDF contains no unresolved `{{...}}` tokens |
-| All 9 figures (8 content + 1 cover) | `scripts/05_generate_figures.py` | `tests/test_figures.py` (per-function file-existence checks) |
-| ≥90% `src/` line coverage | `uv run pytest … --cov-fail-under=90` | CI + local pre-push gate |
-| Combined PDF | full project pipeline, Stage 6 (4-pass xelatex + bibtex) | `pdftotext` scan for unresolved-reference markers and page-scale raster read |
+| Eight content figures and the cover | `scripts/05_generate_figures.py` | `tests/test_figures.py` (per-function file-existence checks) |
+| ≥90% `src/` coverage | `uv run pytest … --cov-fail-under=90` | CI + local pre-push gate |
+| Combined PDF | full project pipeline, PDF rendering stage (4-pass xelatex + bibtex) | `pdftotext` scan for unresolved-reference markers and page-scale raster read |
 
-A reader who clones the repository and runs the five commands above, in order, reproduces every number and image in this document without manual intervention. Every quantitative claim in this document — fond/rule/tool counts, test counts, coverage percentages, and both bar-chart figures (@fig:counts, @fig:pipeline) — is generated from the same `run_integration_demo()` call at render time. None of these numbers are hand-typed; a `test_reflects_changed_integration_result` negative control in `tests/test_manuscript_variables.py` proves the token-generation function actually tracks its source rather than emitting a fixed constant.
+The complete Template checkout supplies the resources needed to reproduce the integration counts and figures. Resource counts and the dashboard inputs (@fig:counts, @fig:pipeline) come from `run_integration_demo()`. The test suite reports coverage separately, and coverage thresholds come from the declared rule schemas. None of these numbers are hand-typed; a `test_reflects_changed_integration_result` negative control in `tests/test_manuscript_variables.py` proves the token-generation function actually tracks its source rather than emitting a fixed constant.
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-0-end-->
+```
 
 
 
@@ -55,15 +64,19 @@ A reader who clones the repository and runs the five commands above, in order, r
 
 
 
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-1-start-->
+```
+
 # Abstract
 
 Research software repositories in monorepo configurations accumulate three categories of shared resources that individual projects must consume without re-implementing discovery logic: **data pools** (bibliographies, contacts, datasets), **governance rules** (style guides, coverage thresholds, citation schemas), and **executable tools** (code executors, validators, skill invocations). Without a canonical integration pattern, projects either duplicate discovery logic or silently ignore resources that fail to load — both outcomes degrade reproducibility and collaborative cohesion [@Wilson2014best; @Taschuk2017ten].
 
-This paper presents `template_pools_rules_tools`, a meta-project exemplar that demonstrates how a single project can programmatically discover, validate, and exercise all three resource categories with zero tight coupling to any specific resource instance. The exemplar comprises eight Python modules — three resource readers (`fonds_reader`, `rules_applier`, `tools_invoker`), an orchestrator (`integration`), a semantic rule evaluator (`strong_rule_evaluator`), a figure generator (`figures`), a manuscript-token generator (`manuscript_variables`), and shared type definitions (`type_defs`) — plus six thin orchestration scripts and a fully token-injected manuscript pipeline.
+This paper presents `template_pools_rules_tools`, a meta-project exemplar that demonstrates how a single project can programmatically discover, validate, and exercise all three resource categories with zero tight coupling to any specific resource instance. The exemplar uses three resource readers, an integration orchestrator, semantic rule evaluation, three figure modules, manuscript-token generation, and shared type definitions, plus six thin orchestration scripts and a fully token-injected manuscript pipeline.
 
 The architecture (@fig:architecture) separates *resource ownership* from *resource consumption*. Resources live in top-level `fonds/`, `rules/`, and `tools/` directories and are never modified by consumers. Each resource exposes a typed manifest (`fonds.yaml`, `rules.yaml`, `tools.yaml`) that the corresponding reader module uses for discovery and validation. All readers implement graceful fallbacks: they return `None` or empty collections when a resource is absent, log a warning via the standard library `logging` module, and allow the integration pipeline to continue. This revision extends the original three-figure presentation to eight content figures plus a cover illustration — a fond taxonomy (@fig:taxonomy), a rule hierarchy (@fig:rulehier), a tool invocation contract (@fig:toolcontract), a three-level resilience diagram (@fig:resilience), and a script pipeline flow (@fig:pipelineflow) — so that every structural claim in the prose has a corresponding visual.
 
-In a representative pipeline run, the integration demo loaded 3 fonds, validated 2 rule sets, discovered 4 tools, and processed 8 bibliography entries — all reported as structured JSON that populates manuscript variable tokens at render time. Tests covering the eight `src/` modules (across nine test files) achieve well above the required ≥90% combined line coverage and use real file paths rather than mocks, ensuring that reported counts are genuine — run `uv run pytest … --cov-report=term` for the current test count and coverage percentage rather than trusting a number printed here.
+In a representative pipeline run, the integration demo loaded 3 fonds, validated 2 rule sets, discovered 4 tools, and processed 8 bibliography entries — all reported as structured JSON that populates manuscript variable tokens at render time. The integration suite uses real resource paths and enforces a 90% project coverage floor.
 
 The `template_pools_rules_tools` exemplar provides a reference implementation that any project in the template repository can consult when designing its own resource-consumption layer.
 
@@ -71,11 +84,19 @@ This reference implementation is deliberately reproducible end-to-end: every cou
 
 **Keywords:** research software engineering, monorepo architecture, reproducibility, fonds, governance rules, tool discovery, graceful degradation
 
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-1-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-2-start-->
+```
 
 # Introduction
 
@@ -102,7 +123,7 @@ This paper introduces `template_pools_rules_tools`, a **meta-project exemplar** 
 | `src/tools_invoker.py` | Executable tools | `discover_tools()` |
 | `src/integration.py` | All three | `run_integration_demo()` |
 
-![Three-layer resource architecture of template_pools_rules_tools. Fonds (left) provide read-only data pools; Rules (centre) provide governance constraints; Tools (right) provide executable entry points. The Integration layer (bottom) orchestrates all three.](figures/architecture_overview.png){#fig:architecture width=90%}
+![Three panels show illustrative counts for the fonds, rules, and tool categories. The integration section reports the live counts.](../../output/figures/architecture_overview.png){#fig:architecture width=90%}
 
 The architecture obeys three design invariants:
 
@@ -128,11 +149,19 @@ The remainder of this paper is structured as follows. @sec:pools describes the f
 
 The architecture overview in @fig:architecture provides a visual map of these relationships. Runtime statistics collected during integration are visualised in @fig:counts, and the corresponding per-component pass/partial/missing states are shown in @fig:pipeline.
 
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-2-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-3-start-->
+```
 
 # Pools: Fonds as Passive Data Resources {#sec:pools}
 
@@ -142,7 +171,7 @@ A **fond** is a versioned, read-only data pool that any project in the repositor
 
 The three-layer taxonomy (bibliography, contacts, datasets) maps to the three most common categories of curated research data: citable literature, human collaboration networks, and input/output datasets. Each category carries its own schema enforced by `rules/templates/template_manuscript_rules`. @fig:taxonomy compares the three fond types field-by-field: every fond shares a manifest and a `type` discriminator, but the source-of-truth format, secondary mirror, and deduplication key differ by category — a consequence of each category's data having a naturally different canonical representation (BibTeX for citations, YAML for structured contact records, YAML for dataset metadata).
 
-![Schema taxonomy comparison across the three fond types. Each fond declares a manifest and a `type` field; source-of-truth format, secondary mirror, and dedup key differ by category.](figures/fond_taxonomy.png){#fig:taxonomy width=85%}
+![Schema taxonomy comparison across the three fond types. Each fond declares a manifest and a `type` field; source-of-truth format, secondary mirror, and dedup key differ by category.](../../output/figures/fond_taxonomy.png){#fig:taxonomy width=85%}
 
 ## The Three Template Fonds
 
@@ -209,11 +238,19 @@ Consider a concrete failure scenario: a parallel automation agent is in the proc
 
 This sequence is exercised directly by `tests/test_fonds_reader.py::test_missing_data_dir_contacts_returns_none`, which constructs a fond directory with a manifest but no `data/` subdirectory and asserts the reader returns `None` rather than raising. The same existence-check-then-parse pattern repeats identically across `fonds_reader.py`'s three readers, `rules_applier.py`, and `tools_invoker.py`, which is why @fig:resilience presents it as one repeated design, not three independent ad-hoc fixes.
 
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-3-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-4-start-->
+```
 
 # Rules: Soft and Strong Governance {#sec:rules}
 
@@ -261,7 +298,7 @@ rule:
 
 The `enforcement: fail_on_violation` field signals that a pipeline must halt and report when this rule is violated. Strong rules are suitable for invariants that, if broken, indicate a genuine defect rather than a style preference: coverage below the source-declared threshold means tests are missing; a manuscript section without an abstract means the document is incomplete.
 
-![Rule hierarchy: the two template rule sets, each split into a machine-enforceable `strong/` branch and a guidance-only `soft/` branch.](figures/rule_hierarchy.png){#fig:rulehier width=85%}
+![Rule hierarchy: the two template rule sets, each split into a machine-enforceable `strong/` branch and a guidance-only `soft/` branch.](../../output/figures/rule_hierarchy.png){#fig:rulehier width=85%}
 
 ## The Two Template Rule Sets
 
@@ -272,7 +309,7 @@ This rule set governs software projects throughout the template repository. Its 
 | File | Constraint |
 |---|---|
 | `strong/coverage-gate.yaml` | Minimum coverage: infrastructure 60%, project `src/` 90%, public API 95% |
-| `strong/module-structure.yaml` | Required directory layout: `src/`, `tests/`, `scripts/`, `manuscript/` |
+| `strong/module-structure.yaml` | Required source files and constraints on package module layout |
 
 Its soft rules provide guidance on code style, commit message conventions, and pull-request labelling.
 
@@ -327,19 +364,27 @@ result = evaluate_strong_rules("template_project_rules", context)
 | Kind | Evaluator | Checks |
 |---|---|---|
 | `coverage_threshold` | `_evaluate_coverage_threshold` | Measured coverage percentages (from `context["coverage"]`) against each constraint's declared `minimum_line_coverage` |
-| `module_structure` | `_evaluate_module_structure` | Required project directory layout (`src/`, `tests/`, `scripts/`, `manuscript/`) actually exists |
+| `module_structure` | `_evaluate_module_structure` | Required project directory layout is evaluated against the declared rule requirements |
 | `section_schema` | `_evaluate_section_schema` | Required manuscript sections, ordering, and forbidden placeholder headings (`TODO`, `Draft`, etc.) |
 | `reference_schema` | `_evaluate_reference_schema` | Required BibTeX fields and cite-key format constraints on every parsed reference entry |
 
 Each evaluator distinguishes structured violation *reasons* rather than collapsing everything to a boolean — for example, `coverage_threshold` reports separately whether a key was absent from context (a context-completeness issue), non-numeric (a context-shape issue), or numeric-but-below-minimum (a genuine rule violation). This is what lets the pipeline tell a maintainer *why* a rule failed, not merely *that* it failed — directly addressing the "actionable defect" distinction introduced in the previous section.
 
-Crucially, `section_schema` and `reference_schema` are not evaluated against synthetic fixtures — `load_rule_context_from_project()` (in `scripts/04_validate_strong_rules.py`) builds their context by parsing *this project's own, current* `manuscript/references.bib` into structured reference entries and extracting the real `# `-level headings from every file under `manuscript/*.md`. Running `uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py` therefore semantically validates this exact manuscript's own bibliography and section structure, live, on every invocation — re-run that command to see the current evaluation and violation counts rather than trusting a number printed here, since either count can legitimately change as the manuscript grows.
+Crucially, `section_schema` and `reference_schema` are not evaluated against synthetic fixtures — `load_rule_context_from_project()` (in `scripts/04_validate_strong_rules.py`) builds their context by parsing *this project's own, current* `docs/manuscript/references.bib` into structured reference entries and extracting the real `# `-level headings from every file under `manuscript/*.md`. Running `uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py` therefore semantically validates this exact manuscript's own bibliography and section structure, live, on every invocation — re-run that command to see the current evaluation and violation counts rather than trusting a number printed here, since either count can legitimately change as the manuscript grows.
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-4-end-->
+```
 
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-5-start-->
+```
 
 # Tools: Executable Entry Points {#sec:tools}
 
@@ -365,11 +410,11 @@ entrypoints:
   - scripts/validate.sh
 ```
 
-The `type` field determines the invocation contract the consumer should expect. The `entrypoints` list names the scripts that must exist on disk; the `tools_invoker` module validates their presence at discovery time rather than at invocation time, making failures visible early in the pipeline rather than at runtime. @fig:toolcontract visualises the stdin/stdout/exit-code contract for all three template tools side by side; note that the *shape* of stdin and stdout differs per tool while the *presence* of a well-defined contract does not — this is what makes `tools_invoker` able to discover and validate any tool generically without knowing its payload schema.
+The `type` field determines the invocation contract the consumer should expect. The `entrypoints` list names the files that must exist on disk; the `tools_invoker` module validates their presence at discovery time rather than at invocation time, making failures visible early in the pipeline rather than at runtime. @fig:toolcontract visualises the stdin/stdout/exit-code contract for all four template tools side by side. note that the *shape* of stdin and stdout differs per tool while the *presence* of a well-defined contract does not — this is what makes `tools_invoker` able to discover and validate any tool generically without knowing its payload schema.\ifdefined\insertframenumber\else\AddToHookNext{env/figure/after}{\newpage}\fi
 
-![Invocation contract for the three template tools: stdin payload, tool behaviour, and stdout/exit-code shape.](figures/tool_contract.png){#fig:toolcontract width=90%}
+![Invocation contract for the four template tools: stdin payload, tool behaviour, and stdout/exit-code shape.](../../output/figures/tool_contract.png){#fig:toolcontract width=90%}
 
-## The Three Template Tools
+## The Four Template Tools
 
 ### `template_code_executor`
 
@@ -384,13 +429,17 @@ The code executor exemplifies tools that wrap a computational capability. The JS
 
 ### `template_validator`
 
-A JSON Schema validation tool. It reads a target document and a schema from disk and reports validation results in human-readable form. The entrypoint `scripts/validate.sh` exits 0 when the document is valid and non-zero with a detailed error message otherwise. The validator tool is used in the project pipeline to validate `manuscript_variables.json` against its expected schema before manuscript rendering.
+A JSON Schema validation tool. It reads a target document and a schema from disk and reports validation results in human-readable form. The entrypoint `scripts/validate.sh` exits 0 when the document is valid and non-zero with a detailed error message otherwise. its `scripts/schema.json` requires `name` and `version`, and the test suite exercises both valid and invalid payloads with real subprocesses.
 
 ### `template_skill`
 
 An agent skill invocation tool that wraps a Hermes-compatible skill definition. The entrypoint `scripts/invoke.sh` accepts a prompt string on standard input and returns the agent response as text. This tool type bridges the repository's tool architecture with external agent frameworks, demonstrating that the same manifest-and-entrypoint pattern applies equally to computational tools and AI agents.
 
-Unlike the two tools above, `scripts/invoke.sh` requires a real `OPENAI_API_KEY` and makes a paid network call to `api.openai.com` — it is therefore never invoked by this project's tests or pipeline, by design. Offline reproducibility is a stated requirement of this exemplar (see the front-matter Reproducibility Checklist), and no CI job in this repository injects `OPENAI_API_KEY` into this project's test run. `template_code_executor` and `template_validator`, by contrast, are fully local and deterministic — see the Execution-Proof Testing subsection below for how this project actually exercises them.
+Unlike the two tools above, `scripts/invoke.sh` requires a real `OPENAI_API_KEY` and makes a paid network call to `api.openai.com` — it is therefore never invoked by this project's tests or pipeline, by design. Offline reproducibility is a stated requirement of this exemplar (see the front-matter Reproducibility Checklist), and no CI job in this repository injects `OPENAI_API_KEY` into this project's test run. `template_code_executor`, `template_validator`, and `template_model` are fully local and deterministic.
+
+### `template_model`
+
+A pre-trained linear-regression model exemplar. It predicts a numeric target from `hours_studied` using fixed coefficients in `model_weights.json`; `scripts/predict.sh` reads `{"hours_studied": number}` and returns a JSON prediction. The manifest declares the weights file as an entrypoint, so the same discovery and existence-validation contract covers both executable scripts and model data.
 
 ## The `tools_invoker` Module
 
@@ -442,11 +491,19 @@ The test suite closes this gap without weakening that contract: `tests/test_tool
 
 Both test classes are guarded with `pytest.mark.skipif` on the real runtime dependency each script needs (`timeout`/`gtimeout` plus `jq` for the code executor; the `jsonschema` package for the validator), so a missing binary skips the test cleanly instead of failing it — on the machine this manuscript was rendered on, the code-executor tests skip (no `timeout`/`gtimeout` on this macOS host) while the validator tests run for real, which is itself a demonstration of the skip-guard working as intended rather than masking a failure.
 
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-5-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-6-start-->
+```
 
 # Integration: Unified Pipeline and Token Injection {#sec:integration}
 
@@ -469,9 +526,9 @@ The function returns a top-level dict with keys `fonds`, `rules`, `tools`, and `
 
 ## Manuscript Variable Tokens
 
-The token injection system bridges the integration pipeline and the manuscript prose. Tokens use double-brace syntax: `3` expands to the integer count of fonds successfully loaded during the most recent integration run. Tokens are resolved by `scripts/03_generate_manuscript.py`, which reads `output/data/manuscript_variables.json` and substitutes each token before the manuscript is passed to the rendering engine.
+The token injection system bridges the integration pipeline and the manuscript prose. Tokens use double-brace syntax: `3` expands to the integer count of fonds successfully loaded during the most recent integration run. The analysis script `03_generate_manuscript.py` writes the current values. The Stage 03 hook `z_generate_manuscript_variables.py` regenerates those values and substitutes them into the rendered copy.
 
-![Runtime integration counts from manuscript_variables.json. Bars show fonds loaded, rule sets validated, and tools discovered during a single pipeline run.](figures/resource_counts.png){#fig:counts width=75%}
+![Runtime integration counts from manuscript_variables.json. Bars show fonds loaded, rule sets validated, and tools discovered during a single pipeline run.](../../output/figures/resource_counts.png){#fig:counts width=75%}
 
 The current `manuscript_variables.json` contains the following summary values (see @fig:counts for a visual representation):
 
@@ -494,12 +551,12 @@ Six thin orchestration scripts govern the integration workflow (@fig:pipeline, @
 | `scripts/02_run_integration.py` | Run `run_integration_demo()` and print JSON summary | Console JSON |
 | `scripts/03_generate_manuscript.py` | Write `output/data/manuscript_variables.json` | JSON file |
 | `scripts/04_validate_strong_rules.py` | Semantic evaluation of strong-rule constraints (@sec:rules) against this project's own tree | Console report, non-zero exit on violation |
-| `scripts/05_generate_figures.py` | Render all 8 content figures plus the cover illustration | 9 PNG files under `manuscript/figures/` |
+| `scripts/05_generate_figures.py` | Render eight content figures plus the cover illustration | PNG files under `docs/manuscript/figures/` |
 | `scripts/z_generate_manuscript_variables.py` | Hydrate declared manuscript-variable placeholders and inject them into `output/manuscript/` immediately before rendering | JSON file + resolved manuscript tree |
 
-![The six-script pipeline from source validation through token hydration, ending at the combined-PDF render step.](figures/pipeline_flow.png){#fig:pipelineflow width=95%}
+![The six-script pipeline from source validation through token hydration, ending at the combined-PDF render step.](../../output/figures/pipeline_flow.png){#fig:pipelineflow width=95%}
 
-![Integration status dashboard showing per-resource validation results. Green indicates ok, amber indicates partial, red indicates missing.](figures/status_dashboard.png){#fig:pipeline width=85%}
+![Integration status dashboard showing per-resource validation results. Green indicates ok, amber indicates partial, red indicates missing.](../../output/figures/status_dashboard.png){#fig:pipeline width=85%}
 
 @fig:pipelineflow traces this sequence left to right: source validation feeds the integration demo, whose summary feeds both the manuscript-variable token file and the strong-rule semantic evaluator; the figure-generation stage runs independently; and `z_generate_manuscript_variables.py` — invoked automatically by the rendering pipeline immediately before the PDF render step — is what actually substitutes every declared placeholder and writes the resolved manuscript that pandoc consumes. @fig:pipeline shows the corresponding per-component pass/partial/missing status from the same run.
 
@@ -515,23 +572,35 @@ The integration layer enforces resilience at three levels, corresponding to the 
 
 3. **Script absence**: A tool may declare entrypoints in its manifest that have not yet been created. `validate_tool_scripts_exist()` detects this at discovery time and returns `status="partial"` with a list of missing script paths, so the pipeline can report the defect without attempting to invoke a non-existent script.
 
-![The integration layer's three-level resilience design: resource absence, schema malformation, and script absence, each with its own graceful-degradation response.](figures/resilience_layers.png){#fig:resilience width=85%}
+![The integration layer's three-level resilience design: resource absence, schema malformation, and script absence, each with its own graceful-degradation response.](../../output/figures/resilience_layers.png){#fig:resilience width=85%}
 
 This three-level resilience design reflects the principle that shared-resource pipelines should fail *informatively* rather than *catastrophically* — surfacing the cause of incompleteness in structured output that downstream consumers can act on [@Taschuk2017ten]. @fig:resilience presents the three levels as a single funnel: each level's failure mode and graceful-degradation response, read top to bottom in the order a pipeline run actually encounters them (resource discovery happens before schema parsing, which happens before script-existence checks).
 
 ## Performance and Overhead
 
-The resilience design above trades a small, constant amount of I/O overhead for the ability to degrade gracefully. Each reader performs at most two filesystem existence checks (`pathlib.Path.exists()`) before attempting a read, and every YAML parse uses `yaml.safe_load()` rather than a schema-validating parser — the module deliberately performs *structural* validation (parseable, expected top-level keys present) and leaves deep *semantic* validation to the dedicated `strong_rule_evaluator` module (@sec:rules) rather than paying that cost on every discovery call. In practice, `scripts/02_run_integration.py` completes in well under a second on the exemplar's small fond/rule/tool counts; the design does not attempt to optimise for repositories with thousands of fonds, since the target use case is a curated, human-reviewed set of shared resources rather than a large-scale data catalogue.
+The readers check filesystem paths and parse YAML locally. Discovery checks basic structure, while the separate semantic evaluator tests concrete project evidence against strong rules (@sec:rules). The integration targets a curated set of shared resources. The repository does not include throughput measurements for large resource collections.
 
 ## Test Coverage
 
-The eight `src/` modules — `fonds_reader`, `rules_applier`, `tools_invoker`, `integration`, `figures`, `strong_rule_evaluator`, `manuscript_variables`, and `type_defs` — are covered by tests across nine test files in `tests/`, including property-based tests (`test_property_based.py`) and coverage-extras tests targeting previously-uncovered branches (`test_coverage_extras.py`). Tests use real file paths, real YAML files, and real BibTeX content rather than mocks, ensuring that coverage numbers reflect genuine code paths through the resource-discovery logic. The current coverage report shows combined line coverage comfortably above the project's 90% floor; `strong_rule_evaluator.py`, the newest and most branch-heavy module, has the most room for additional edge-case tests, while the remaining seven modules are at or near 100%. These exact test/coverage counts drift as the suite grows — treat the figures above as a snapshot, not a frozen claim, and re-run `uv run pytest … --cov-report=term` for the current numbers. The `tests/test_integration.py` suite includes an end-to-end test that calls `run_integration_demo()` and asserts that the `summary` dict contains the expected keys with non-negative integer values — a contract test that verifies the token injection pipeline's data source. `tests/test_manuscript_variables.py` adds a negative control: it monkeypatches `run_integration_demo()`'s return value and asserts the derived tokens actually change, proving the token-generation function is live-wired to its source rather than emitting a hard-coded constant.
+The suite tests real resource paths, YAML, and BibTeX. It includes property-based
+tests for input handling and a 90% coverage floor for `src/`. The test run
+reports the measured coverage. The end-to-end integration test checks the
+summary keys and values consumed by token hydration. A separate negative
+control verifies that changed integration results change the emitted tokens.
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-6-end-->
+```
 
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-7-start-->
+```
 
 # Conclusion {#sec:conclusion}
 
@@ -580,3 +649,7 @@ A second direction, **cross-fond validation**, is now implemented: `src/integrat
 A third direction, suggested directly by the Limitations above, was extending `strong_rule_evaluator` with additional rule kinds beyond the original four. The `manifest_freshness` kind — flagging a fond whose `version` field has not been bumped despite its `data/` files changing more recently than its manifest — is now implemented: `src/strong_rule_evaluator.py::_evaluate_manifest_freshness()` is a fifth dispatch entry, unit-tested against synthetic rule dicts (`tests/test_strong_rule_evaluator.py`). It is deliberately **not** yet wired to a real strong-rule YAML file: doing so would mean adding a file under the shared `rules/templates/template_project_rules/strong/` or `rules/templates/template_manuscript_rules/strong/` directory, which this project's own read-only contract against `fonds/`, `rules/`, and `tools/` reserves for an explicit decision rather than a routine content edit. The evaluator's logic is proven correct against synthetic input; proving it against a real fond's real manifest and data-file timestamps is the natural next step, pending that decision.
 
 The exemplar is ready to fork. A project team wishing to adopt this architecture need only copy the relevant `src/` modules (the three readers plus `integration.py` are the minimum; `strong_rule_evaluator.py` and `figures.py` are optional extensions), update the resource directory paths in each reader, and replace the exemplar fond/rules/tool names with their own.
+
+```{=html}
+<!--template-web-source-7a806fc06280461d906639cb7548321cace7236cd2be595f167d62d3e3c2d196-7-end-->
+```

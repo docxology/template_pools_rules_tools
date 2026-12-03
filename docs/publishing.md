@@ -22,11 +22,17 @@ staging the README.
 
 ## Preparing a new edition
 
-Set the release version in the manuscript configuration, package metadata,
-and citation sidecars. Regenerate the dependency lock after the package
-version changes. Align the manuscript date with the citation release date.
-The concept DOI identifies the publication series. Use the new edition's
-DOI and record URL for the version-specific fields once they are assigned.
+While preparing an unreleased edition, align the manuscript and package
+versions with `publication.intended_version` and regenerate the lock. Set
+`publication.release_status` to `unreleased`. Keep `last_published_version`,
+the recorded version DOI and record URL, and the citation sidecars tied to
+the last published edition. The working manuscript can carry the date of
+its source snapshot.
+
+When publishing the edition, align the manuscript date with the citation
+release date and update the citation sidecars and publication status
+together. Keep the concept DOI for the series and use the new edition's
+assigned version DOI and record URL.
 
 Preserve the tracked output from the previous release until preparing
 another release. Build from the committed edition source using the

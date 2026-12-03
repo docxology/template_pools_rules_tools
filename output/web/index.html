@@ -2,10 +2,10 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.10" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A Meta-Project Demonstrating Fonds, Rules, and Tools Integration in Research Software" />
+  <meta name="description" content="A Meta-Project Demonstrating Fonds, Rules, and Tools Integration in Research Software (Unreleased v2.0.0)" />
   <title>Pools, Rules, and Tools: A Template-Integrated Resource
 Architecture</title>
   <style>
@@ -14,7 +14,10 @@ Architecture</title>
     */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -37,31 +40,11 @@ Architecture</title>
         font-size: 1.8em;
       }
     }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -90,8 +73,11 @@ Architecture</title>
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -115,7 +101,7 @@ Architecture</title>
     }
     hr {
       border: none;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -132,11 +118,11 @@ Architecture</title>
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -159,6 +145,12 @@ Architecture</title>
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -259,12 +251,104 @@ Architecture</title>
     }
     div.csl-indent {
       margin-left: 2em;
+    }@media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
     }  </style>
   <script data-template-mathjax-config>
 window.MathJax = window.MathJax || {};
 window.MathJax.chtml = Object.assign({}, window.MathJax.chtml, {
   fontURL: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.0.0/chtml/woff2",
   dynamicPrefix: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.0.0/chtml/dynamic"
+});
+var templateMathOutput = window.MathJax.output || {};
+window.MathJax.output = Object.assign({}, templateMathOutput, {
+  displayOverflow: "scroll",
+  linebreaks: Object.assign({}, templateMathOutput.linebreaks, {
+    inline: false,
+    width: "100%",
+    lineleading: 0.5
+  })
+});
+var templateMathOptions = window.MathJax.options || {};
+window.MathJax.options = Object.assign({}, templateMathOptions, {
+  renderActions: Object.assign({}, templateMathOptions.renderActions, {
+    // Use the documented find action/MathItem extension point. MathJax 4.0.0's
+    // default finder spreads every DOM text run into push() arguments, exceeding
+    // the browser argument stack on large books even with very little math.
+    find: [10, function (doc) {
+      if (doc.processed.isSet("findMath")) return;
+      var adaptor = doc.adaptor;
+      adaptor.document = doc.document;
+      var containers = adaptor.getElements(
+        doc.options.elements || [adaptor.body(doc.document)], doc.document
+      );
+      // Retain the pinned HTMLDocument.findPosition source offsets/order
+      // (MathJax-src 4.0.0, ts/handlers/html/HTMLDocument.ts, Apache-2.0).
+      function position(nodes, item, location, delim) {
+        var parts = nodes[item.n];
+        var index = location.n;
+        var order = item.n;
+        var increment = 1 / (parts.length || 1);
+        for (var part of parts) {
+          if (index <= part[1] && adaptor.kind(part[0]) === "#text") {
+            return {i: order, node: part[0], n: Math.max(index, 0), delim: delim};
+          }
+          index -= part[1];
+          order += increment;
+        }
+        return {node: null, n: 0, delim: delim};
+      }
+      for (var jax of doc.inputJax) {
+        var list = new doc.options.MathList();
+        if (jax.processStrings) {
+          var strings = [];
+          var nodes = [];
+          for (var container of containers) {
+            var found = doc.domStrings.find(container);
+            // Append individually: neither DOM size nor expression count becomes
+            // a function argument count. Keep the scanner's complete run mapping.
+            for (var string of found[0]) strings.push(string);
+            for (var nodeList of found[1]) nodes.push(nodeList);
+          }
+          for (var item of jax.findMath(strings)) {
+            list.push(new doc.options.MathItem(
+              item.math, jax, item.display,
+              position(nodes, item, item.start, item.open),
+              position(nodes, item, item.end, item.close)
+            ));
+          }
+        } else {
+          for (var container of containers) {
+            for (var item of jax.findMath(container)) {
+              list.push(new doc.options.MathItem(
+                item.math, jax, item.display, item.start, item.end
+              ));
+            }
+          }
+        }
+        doc.math.merge(list);
+      }
+      doc.processed.set("findMath");
+    }, "", false]
+  })
 });
 window.normalizeTemplateMathJaxAria = function () {
   document.querySelectorAll("mjx-speech[aria-roledescription]").forEach(function (node) {
@@ -276,14 +360,46 @@ window.normalizeTemplateMathJaxAria = function () {
 };
 window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
   ready: function () {
+    var measuredWidth = document.documentElement.clientWidth;
+    var reflowQueued = false;
     window.MathJax.startup.defaultReady();
-    window.MathJax.startup.promise.then(window.normalizeTemplateMathJaxAria);
+    window.templateMathJaxReflowPromise = window.MathJax.startup.promise.then(
+      window.normalizeTemplateMathJaxAria
+    );
+    function reflowDisplayMath() {
+      if (reflowQueued || document.documentElement.clientWidth === measuredWidth) return;
+      reflowQueued = true;
+      window.templateMathJaxReflowPromise = window.templateMathJaxReflowPromise
+        .catch(function () { /* A later resize may retry a failed render. */ })
+        .then(async function () {
+          var width = document.documentElement.clientWidth;
+          try {
+            // MathJax 4 MathItem.STATE.METRICS = 110. Restart from metrics
+            // after a viewport change rather than retaining old container widths.
+            await window.MathJax.startup.document.rerenderPromise(110);
+            window.normalizeTemplateMathJaxAria();
+            window.templateMathJaxReflowError = null;
+          } catch (error) {
+            window.templateMathJaxReflowError = String(error);
+            console.error("MathJax viewport reflow failed", error);
+            throw error;
+          } finally {
+            measuredWidth = width;
+            reflowQueued = false;
+          }
+        })
+        .then(reflowDisplayMath);
+      // Keep failure observable to callers without an unhandled rejection.
+      window.templateMathJaxReflowPromise.catch(function () {});
+    }
+    window.addEventListener("resize", reflowDisplayMath);
+    // Also cover a resize that happened during the initial asynchronous render.
+    window.templateMathJaxReflowPromise.then(reflowDisplayMath);
   }
 });
 </script>
 <script defer=""
-  src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js"
-  type="text/javascript" integrity="sha384-2BWc4dVaHADUocwKrUrK9u3iDwHxVMKXWEcoRmUkXYSFKhAsgVAYClu9ydNuo5Oz" crossorigin="anonymous"></script>
+  type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js" integrity="sha384-2BWc4dVaHADUocwKrUrK9u3iDwHxVMKXWEcoRmUkXYSFKhAsgVAYClu9ydNuo5Oz" crossorigin="anonymous"></script>
 
 <link data-template-favicon rel="icon" href="favicon.ico">
 
@@ -314,6 +430,55 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 .theorem-box.definition { border-left-style: dashed; }
 .theorem-box > p:first-child { margin-top: 0; }
 .theorem-box > p:last-child { margin-bottom: 0; }
+.figure-long-description {
+  border: 1px solid var(--web-border);
+  border-radius: 4px;
+  margin-block: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+.figure-long-description > summary { cursor: pointer; font-weight: 700; }
+.figure-long-description > p { max-width: 80ch; overflow-wrap: anywhere; }
+.figure-exact-values { max-width: 80ch; overflow-wrap: anywhere; }
+code { overflow-wrap: anywhere; word-break: break-word; }
+pre {
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
+div.sourceCode { max-width: 100%; overflow: visible; }
+pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode code,
+pre.sourceCode code span { color: inherit; }
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.math.inline {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; }
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+.table-scroll:focus-visible {
+  outline: 3px solid var(--brand-1);
+  outline-offset: 3px;
+}
+.table-scroll > table { margin-block: 0; display: table; min-width: 100%; width: 100%; }
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -331,7 +496,16 @@ body {
   padding: 20px;
   background-color: #f8f8f8;
   color: #1a1a1a;
-  overflow-x: visible;
+  overflow-wrap: break-word;
+}
+
+main,
+nav,
+section,
+article,
+figure,
+figcaption {
+  min-width: 0;
 }
 
 .skip-link {
@@ -389,6 +563,8 @@ code {
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 pre {
@@ -396,13 +572,72 @@ pre {
   color: #ecf0f1;
   padding: 15px;
   border-radius: 5px;
-  overflow-x: auto;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  overflow-wrap: inherit;
+  white-space: inherit;
+  word-break: inherit;
+}
+
+div.sourceCode {
+  max-width: 100%;
+  overflow: visible;
+}
+
+pre.sourceCode {
+  background: #2c3e50;
+  color: #ecf0f1;
+}
+
+pre.sourceCode code,
+pre.sourceCode code span {
+  color: inherit;
+}
+
+pre > code.sourceCode {
+  white-space: pre-wrap;
+}
+
+pre > code.sourceCode > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 table {
   border-collapse: collapse;
   width: 100%;
   margin: 20px 0;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+
+.table-scroll:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 3px;
+}
+
+.table-scroll > table {
+  margin-block: 0;
+  display: table;
+  min-width: 100%;
+  width: 100%;
 }
 
 figure {
@@ -419,6 +654,15 @@ th, td {
 th {
   background-color: #1f6f8b;
   color: white;
+}
+
+/* Preserve a complete inline-code header within the table's scroll region. */
+th code {
+  color: inherit;
+  background-color: transparent;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 img {
@@ -480,11 +724,18 @@ a:focus-visible {
   font-size: 1.1em;
 }
 
+.math.inline {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
 mjx-container[display="true"] {
   display: block;
   max-width: 100%;
   overflow-x: auto;
-  overflow-y: hidden;
   padding-bottom: 0.25rem;
 }
 
@@ -501,6 +752,49 @@ mjx-container[display="true"] {
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
+/* A reading column keeps prose comfortable, but dense scientific figures need
+   a larger inspection surface.  The rendered image remains responsive and the
+   explicit link opens its source-resolution asset without changing the PDF. */
+.figure-full-size-link {
+  color: inherit;
+  display: block;
+  max-width: 100%;
+  text-align: center;
+}
+
+.figure-full-size-link img {
+  cursor: zoom-in;
+  margin-bottom: 0.45rem;
+}
+
+.figure-full-size-label {
+  color: #1f6f8b;
+  display: inline-block;
+  font-family: sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+
+.figure-full-size-link:focus-visible {
+  outline: 3px solid #1f6f8b;
+  outline-offset: 4px;
+}
+
+@media (min-width: 1000px) {
+  /* Wide figure links stay within the viewport but extend beyond the prose
+     column. Do not clip their labels at the narrower body boundary. */
+  .figure-full-size-link {
+    left: 50%;
+    max-width: none;
+    position: relative;
+    transform: translateX(-50%);
+    width: min(1080px, calc(100vw - 3rem));
+  }
+}
+
 .figure-caption {
   font-style: italic;
   color: #4b5563;
@@ -508,7 +802,14 @@ mjx-container[display="true"] {
   text-align: center;
 }
 
+.figure-long-description,
+.figure-exact-values {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 </style>
+<script data-template-source-font-loader src="assets/source-web-fonts.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -516,7 +817,7 @@ mjx-container[display="true"] {
 <h1 class="title">Pools, Rules, and Tools: A Template-Integrated
 Resource Architecture</h1>
 <p class="subtitle">A Meta-Project Demonstrating Fonds, Rules, and Tools
-Integration in Research Software</p>
+Integration in Research Software (Unreleased v2.0.0)</p>
 <p class="author">Daniel Ari Friedman</p>
 </header>
 <nav id="TOC" role="doc-toc">
@@ -643,9 +944,9 @@ class="toc-section-number">6.1</span> What Is a Tool?</a></li>
 id="toc-the-tools.yaml-manifest"><span
 class="toc-section-number">6.2</span> The <code>tools.yaml</code>
 Manifest</a></li>
-<li><a href="#the-three-template-tools"
-id="toc-the-three-template-tools"><span
-class="toc-section-number">6.3</span> The Three Template Tools</a>
+<li><a href="#the-four-template-tools"
+id="toc-the-four-template-tools"><span
+class="toc-section-number">6.3</span> The Four Template Tools</a>
 <ul>
 <li><a href="#template_code_executor"
 id="toc-template_code_executor"><span
@@ -657,6 +958,9 @@ class="toc-section-number">6.3.2</span>
 <li><a href="#template_skill" id="toc-template_skill"><span
 class="toc-section-number">6.3.3</span>
 <code>template_skill</code></a></li>
+<li><a href="#template_model" id="toc-template_model"><span
+class="toc-section-number">6.3.4</span>
+<code>template_model</code></a></li>
 </ul></li>
 <li><a href="#the-tools_invoker-module"
 id="toc-the-tools_invoker-module"><span
@@ -715,6 +1019,7 @@ class="toc-section-number">8.4</span> Future Directions</a></li>
 </ul>
 </nav>
 <main id="main-content" tabindex="-1">
+
 <h1 data-number="1"
 id="pools-rules-and-tools-a-template-integrated-resource-architecture"><span
 class="header-section-number">1</span> Pools, Rules, and Tools: A
@@ -722,7 +1027,7 @@ Template-Integrated Resource Architecture</h1>
 <p><strong>A Meta-Project Demonstrating Fonds, Rules, and Tools
 Integration in Research Software</strong></p>
 <hr />
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -753,11 +1058,11 @@ href="https://orcid.org/0000-0001-6232-9096">0000-0001-6232-9096</a></td>
 </tr>
 <tr>
 <td><strong>Version</strong></td>
-<td>1.0.0</td>
+<td>2.0.0 (unreleased)</td>
 </tr>
 <tr>
-<td><strong>Date</strong></td>
-<td>2026-07-05</td>
+<td><strong>Source snapshot</strong></td>
+<td>2026-12-03</td>
 </tr>
 <tr>
 <td><strong>License</strong></td>
@@ -769,8 +1074,14 @@ href="https://orcid.org/0000-0001-6232-9096">0000-0001-6232-9096</a></td>
 repository</a></td>
 </tr>
 <tr>
-<td><strong>DOI</strong></td>
-<td>10.5281/zenodo.21298888</td>
+<td><strong>Series DOI</strong></td>
+<td><a
+href="https://doi.org/10.5281/zenodo.21298888">10.5281/zenodo.21298888</a></td>
+</tr>
+<tr>
+<td><strong>Published v1.0.0 DOI</strong></td>
+<td><a
+href="https://zenodo.org/records/21298889">10.5281/zenodo.21298889</a></td>
 </tr>
 <tr>
 <td><strong>Keywords</strong></td>
@@ -779,7 +1090,7 @@ reproducibility, fonds, governance rules, tool discovery, graceful
 degradation</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 data-number="1.1" id="author-contributions"><span
 class="header-section-number">1.1</span> Author Contributions</h2>
@@ -807,16 +1118,18 @@ class="header-section-number">1.3</span> Data Availability</h2>
 <p>All source code, configuration files, and exemplar resources
 described in this paper are available in the <a
 href="https://github.com/docxology/template">public template
-repository</a> under the
-<code>projects/templates/template_pools_rules_tools/</code> path. The
-integration pipeline is fully reproducible from source using
+repository</a> and the <a
+href="https://github.com/docxology/template_pools_rules_tools">standalone
+project repository</a>. The integration pipeline is fully reproducible
+from source using
 <code>uv run python projects/templates/template_pools_rules_tools/scripts/02_run_integration.py</code>
 from the repository root. Generated manuscript variables are stored in
 <code>output/data/manuscript_variables.json</code> and injected at
 render time. Every figure in this manuscript, including the cover
 illustration, is likewise reproducible from source via
 <code>uv run python projects/templates/template_pools_rules_tools/scripts/05_generate_figures.py</code>,
-which writes directly to <code>manuscript/figures/</code>.</p>
+which writes to <code>docs/manuscript/figures/</code> and publishes
+copies to <code>output/figures/</code>.</p>
 <h2 data-number="1.4" id="competing-interests"><span
 class="header-section-number">1.4</span> Competing Interests</h2>
 <p>The author declares no competing interests.</p>
@@ -824,7 +1137,7 @@ class="header-section-number">1.4</span> Competing Interests</h2>
 class="header-section-number">1.5</span> Reproducibility Checklist</h2>
 <p>This exemplar targets full computational reproducibility for every
 quantitative claim and figure it makes:</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -849,37 +1162,39 @@ quantitative claim and figure it makes:</p>
 <td>Rendered PDF contains no unresolved <code>{{...}}</code> tokens</td>
 </tr>
 <tr>
-<td>All 9 figures (8 content + 1 cover)</td>
+<td>Eight content figures and the cover</td>
 <td><code>scripts/05_generate_figures.py</code></td>
 <td><code>tests/test_figures.py</code> (per-function file-existence
 checks)</td>
 </tr>
 <tr>
-<td>≥90% <code>src/</code> line coverage</td>
+<td>≥90% <code>src/</code> coverage</td>
 <td><code>uv run pytest … --cov-fail-under=90</code></td>
 <td>CI + local pre-push gate</td>
 </tr>
 <tr>
 <td>Combined PDF</td>
-<td>full project pipeline, Stage 6 (4-pass xelatex + bibtex)</td>
+<td>full project pipeline, PDF rendering stage (4-pass xelatex +
+bibtex)</td>
 <td><code>pdftotext</code> scan for unresolved-reference markers and
 page-scale raster read</td>
 </tr>
 </tbody>
-</table>
-<p>A reader who clones the repository and runs the five commands above,
-in order, reproduces every number and image in this document without
-manual intervention. Every quantitative claim in this document —
-fond/rule/tool counts, test counts, coverage percentages, and both
-bar-chart figures (fig. <a href="#fig:counts">5</a>, fig. <a
-href="#fig:pipeline">7</a>) — is generated from the same
-<code>run_integration_demo()</code> call at render time. None of these
-numbers are hand-typed; a
+</table></div>
+<p>The complete Template checkout supplies the resources needed to
+reproduce the integration counts and figures. Resource counts and the
+dashboard inputs (fig. <a href="#fig:counts">5</a>, fig. <a
+href="#fig:pipeline">7</a>) come from
+<code>run_integration_demo()</code>. The test suite reports coverage
+separately, and coverage thresholds come from the declared rule schemas.
+None of these numbers are hand-typed; a
 <code>test_reflects_changed_integration_result</code> negative control
 in <code>tests/test_manuscript_variables.py</code> proves the
 token-generation function actually tracks its source rather than
 emitting a fixed constant.</p>
+
 <hr />
+
 <h1 data-number="2" id="abstract"><span
 class="header-section-number">2</span> Abstract</h1>
 <p>Research software repositories in monorepo configurations accumulate
@@ -899,14 +1214,10 @@ href="#ref-Wilson2014best" role="doc-biblioref">Wilson et al. 2014</a>;
 meta-project exemplar that demonstrates how a single project can
 programmatically discover, validate, and exercise all three resource
 categories with zero tight coupling to any specific resource instance.
-The exemplar comprises eight Python modules — three resource readers
-(<code>fonds_reader</code>, <code>rules_applier</code>,
-<code>tools_invoker</code>), an orchestrator (<code>integration</code>),
-a semantic rule evaluator (<code>strong_rule_evaluator</code>), a figure
-generator (<code>figures</code>), a manuscript-token generator
-(<code>manuscript_variables</code>), and shared type definitions
-(<code>type_defs</code>) — plus six thin orchestration scripts and a
-fully token-injected manuscript pipeline.</p>
+The exemplar uses three resource readers, an integration orchestrator,
+semantic rule evaluation, three figure modules, manuscript-token
+generation, and shared type definitions, plus six thin orchestration
+scripts and a fully token-injected manuscript pipeline.</p>
 <p>The architecture (fig. <a href="#fig:architecture">1</a>) separates
 <em>resource ownership</em> from <em>resource consumption</em>.
 Resources live in top-level <code>fonds/</code>, <code>rules/</code>,
@@ -928,13 +1239,8 @@ claim in the prose has a corresponding visual.</p>
 <p>In a representative pipeline run, the integration demo loaded 3
 fonds, validated 2 rule sets, discovered 4 tools, and processed 8
 bibliography entries — all reported as structured JSON that populates
-manuscript variable tokens at render time. Tests covering the eight
-<code>src/</code> modules (across nine test files) achieve well above
-the required ≥90% combined line coverage and use real file paths rather
-than mocks, ensuring that reported counts are genuine — run
-<code>uv run pytest … --cov-report=term</code> for the current test
-count and coverage percentage rather than trusting a number printed
-here.</p>
+manuscript variable tokens at render time. The integration suite uses
+real resource paths and enforces a 90% project coverage floor.</p>
 <p>The <code>template_pools_rules_tools</code> exemplar provides a
 reference implementation that any project in the template repository can
 consult when designing its own resource-consumption layer.</p>
@@ -945,7 +1251,9 @@ Reproducibility Checklist in the front matter.</p>
 <p><strong>Keywords:</strong> research software engineering, monorepo
 architecture, reproducibility, fonds, governance rules, tool discovery,
 graceful degradation</p>
+
 <hr />
+
 <h1 data-number="3" id="introduction"><span
 class="header-section-number">3</span> Introduction</h1>
 <h2 data-number="3.1" id="motivation"><span
@@ -989,7 +1297,7 @@ class="header-section-number">3.2</span> Contribution</h2>
 four-module architecture (fig. <a href="#fig:architecture">1</a>). Each
 module handles one resource category plus a fourth orchestration
 module:</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -1024,15 +1332,14 @@ module:</p>
 <td><code>run_integration_demo()</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <figure id="fig:architecture">
-<img src="figures/architecture_overview.png" style="width:90.0%"
-alt="Figure 1: Three-layer resource architecture of template_pools_rules_tools." />
-<figcaption>Figure 1: Three-layer resource
-architecture of template_pools_rules_tools. Fonds (left) provide
-read-only data pools; Rules (centre) provide governance constraints;
-Tools (right) provide executable entry points. The Integration layer
-(bottom) orchestrates all three.</figcaption>
+<a class="figure-full-size-link" href="../figures/architecture_overview.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 1, Three panels show illustrative counts for the fonds, rules, and tool categories."><img src="../figures/architecture_overview.png"
+style="width:90.0%"
+alt="Three horizontal bar charts show sample counts for fonds, rules, and tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 1: Three panels show illustrative
+counts for the fonds, rules, and tool categories. The integration
+section reports the live counts.</figcaption>
 </figure>
 <p>The architecture obeys three design invariants:</p>
 <ul>
@@ -1109,7 +1416,9 @@ collected during integration are visualised in fig. <a
 href="#fig:counts">5</a>, and the corresponding per-component
 pass/partial/missing states are shown in fig. <a
 href="#fig:pipeline">7</a>.</p>
+
 <hr />
+
 <h1 data-number="4" id="sec:pools"><span
 class="header-section-number">4</span> Pools: Fonds as Passive Data
 Resources</h1>
@@ -1142,8 +1451,8 @@ differ by category — a consequence of each category’s data having a
 naturally different canonical representation (BibTeX for citations, YAML
 for structured contact records, YAML for dataset metadata).</p>
 <figure id="fig:taxonomy">
-<img src="figures/fond_taxonomy.png" style="width:85.0%"
-alt="Figure 2: Schema taxonomy comparison across the three fond types." />
+<a class="figure-full-size-link" href="../figures/fond_taxonomy.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 2, Schema taxonomy comparison across the three fond types."><img src="../figures/fond_taxonomy.png" style="width:85.0%"
+alt="Taxonomy diagram comparing shared manifest fields and category-specific schemas for three fond types." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 2: Schema taxonomy comparison
 across the three fond types. Each fond declares a manifest and a
 <code>type</code> field; source-of-truth format, secondary mirror, and
@@ -1219,7 +1528,7 @@ Manifest</h2>
 <p>Every fond root must contain a <code>fonds.yaml</code> manifest with
 at minimum three fields:</p>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">type</span><span class="kw">:</span><span class="at"> bibliography</span><span class="co">   # bibliography | contacts | datasets</span></span>
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">type</span><span class="kw">:</span><span class="at"> bibliography   # bibliography | contacts | datasets</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">description</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Human-readable description of the fond&quot;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">version</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;1.0&quot;</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tags</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">curated</span><span class="kw">,</span><span class="at"> exemplar</span><span class="kw">]</span></span></code></pre></div>
@@ -1309,7 +1618,9 @@ existence-check-then-parse pattern repeats identically across
 <code>rules_applier.py</code>, and <code>tools_invoker.py</code>, which
 is why fig. <a href="#fig:resilience">8</a> presents it as one repeated
 design, not three independent ad-hoc fixes.</p>
+
 <hr />
+
 <h1 data-number="5" id="sec:rules"><span
 class="header-section-number">5</span> Rules: Soft and Strong
 Governance</h1>
@@ -1386,8 +1697,8 @@ rather than a style preference: coverage below the source-declared
 threshold means tests are missing; a manuscript section without an
 abstract means the document is incomplete.</p>
 <figure id="fig:rulehier">
-<img src="figures/rule_hierarchy.png" style="width:85.0%"
-alt="Figure 3: Rule hierarchy: the two template rule sets, each split into a machine-enforceable strong/ branch and a guidance-only soft/ branch." />
+<a class="figure-full-size-link" href="../figures/rule_hierarchy.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 3, Rule hierarchy: the two template rule sets, each split into a machine-enforceable strong/ branch"><img src="../figures/rule_hierarchy.png" style="width:85.0%"
+alt="Hierarchy diagram separating guidance-oriented soft rules from machine-enforced strong rules." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 3: Rule hierarchy: the two
 template rule sets, each split into a machine-enforceable
 <code>strong/</code> branch and a guidance-only <code>soft/</code>
@@ -1400,7 +1711,7 @@ class="header-section-number">5.4.1</span>
 <code>template_project_rules</code></h3>
 <p>This rule set governs software projects throughout the template
 repository. Its strong rules currently comprise:</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -1419,11 +1730,10 @@ public API 95%</td>
 </tr>
 <tr>
 <td><code>strong/module-structure.yaml</code></td>
-<td>Required directory layout: <code>src/</code>, <code>tests/</code>,
-<code>scripts/</code>, <code>manuscript/</code></td>
+<td>Required source files and constraints on package module layout</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Its soft rules provide guidance on code style, commit message
 conventions, and pull-request labelling.</p>
 <h3 data-number="5.4.2" id="template_manuscript_rules"><span
@@ -1431,7 +1741,7 @@ class="header-section-number">5.4.2</span>
 <code>template_manuscript_rules</code></h3>
 <p>This rule set governs research manuscripts. Its strong rules
 comprise:</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -1452,7 +1762,7 @@ comprise:</p>
 <td>Required manuscript sections, ordering, and minimum word counts</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>In the current pipeline run, <strong>2 of 2 rule sets</strong>
 validated successfully (fig. <a href="#fig:counts">5</a>).</p>
 <h2 data-number="5.5" id="the-rules_applier-module"><span
@@ -1513,7 +1823,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a hr
 file to a rule-kind-specific evaluator function keyed by its declared
 kind, via a small dispatch table covering all four strong-rule kinds
 that exist across both rule sets:</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -1537,9 +1847,8 @@ that exist across both rule sets:</p>
 <tr>
 <td><code>module_structure</code></td>
 <td><code>_evaluate_module_structure</code></td>
-<td>Required project directory layout (<code>src/</code>,
-<code>tests/</code>, <code>scripts/</code>, <code>manuscript/</code>)
-actually exists</td>
+<td>Required project directory layout is evaluated against the declared
+rule requirements</td>
 </tr>
 <tr>
 <td><code>section_schema</code></td>
@@ -1554,7 +1863,7 @@ headings (<code>TODO</code>, <code>Draft</code>, etc.)</td>
 parsed reference entry</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Each evaluator distinguishes structured violation <em>reasons</em>
 rather than collapsing everything to a boolean — for example,
 <code>coverage_threshold</code> reports separately whether a key was
@@ -1569,16 +1878,18 @@ the previous section.</p>
 fixtures — <code>load_rule_context_from_project()</code> (in
 <code>scripts/04_validate_strong_rules.py</code>) builds their context
 by parsing <em>this project’s own, current</em>
-<code>manuscript/references.bib</code> into structured reference entries
-and extracting the real <code>#</code>-level headings from every file
-under <code>manuscript/*.md</code>. Running
+<code>docs/manuscript/references.bib</code> into structured reference
+entries and extracting the real <code>#</code>-level headings from every
+file under <code>manuscript/*.md</code>. Running
 <code>uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py</code>
 therefore semantically validates this exact manuscript’s own
 bibliography and section structure, live, on every invocation — re-run
 that command to see the current evaluation and violation counts rather
 than trusting a number printed here, since either count can legitimately
 change as the manuscript grows.</p>
+
 <hr />
+
 <h1 data-number="6" id="sec:tools"><span
 class="header-section-number">6</span> Tools: Executable Entry
 Points</h1>
@@ -1617,35 +1928,35 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">creator</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;org/repo&quot;</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">license</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Apache-2.0&quot;</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">entrypoints</span><span class="kw">:</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> scripts/run.sh</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> scripts/validate.sh</span></span></code></pre></div>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">scripts/run.sh</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">scripts/validate.sh</span></span></code></pre></div>
 <p>The <code>type</code> field determines the invocation contract the
 consumer should expect. The <code>entrypoints</code> list names the
-scripts that must exist on disk; the <code>tools_invoker</code> module
+files that must exist on disk; the <code>tools_invoker</code> module
 validates their presence at discovery time rather than at invocation
 time, making failures visible early in the pipeline rather than at
 runtime. fig. <a href="#fig:toolcontract">4</a> visualises the
-stdin/stdout/exit-code contract for all three template tools side by
-side; note that the <em>shape</em> of stdin and stdout differs per tool
+stdin/stdout/exit-code contract for all four template tools side by
+side. note that the <em>shape</em> of stdin and stdout differs per tool
 while the <em>presence</em> of a well-defined contract does not — this
 is what makes <code>tools_invoker</code> able to discover and validate
 any tool generically without knowing its payload schema.</p>
 <figure id="fig:toolcontract">
-<img src="figures/tool_contract.png" style="width:90.0%"
-alt="Figure 4: Invocation contract for the three template tools: stdin payload, tool behaviour, and stdout/exit-code shape." />
+<a class="figure-full-size-link" href="../figures/tool_contract.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 4, Invocation contract for the four template tools: stdin payload, tool behaviour"><img src="../figures/tool_contract.png" style="width:90.0%"
+alt="Contract diagram comparing tool inputs, behavior, outputs, and exit codes." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 4: Invocation contract for the
-three template tools: stdin payload, tool behaviour, and
-stdout/exit-code shape.</figcaption>
+four template tools: stdin payload, tool behaviour, and stdout/exit-code
+shape.</figcaption>
 </figure>
-<h2 data-number="6.3" id="the-three-template-tools"><span
-class="header-section-number">6.3</span> The Three Template Tools</h2>
+<h2 data-number="6.3" id="the-four-template-tools"><span
+class="header-section-number">6.3</span> The Four Template Tools</h2>
 <h3 data-number="6.3.1" id="template_code_executor"><span
 class="header-section-number">6.3.1</span>
 <code>template_code_executor</code></h3>
 <p>A generic code execution tool that accepts a JSON payload on standard
 input and returns execution results as JSON. The invocation contract
 is:</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -1674,7 +1985,7 @@ is:</p>
 <td>0 = valid</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The code executor exemplifies tools that wrap a computational
 capability. The JSON-in/JSON-out contract makes it easily composable
 with pipeline orchestrators and agent frameworks.</p>
@@ -1685,9 +1996,9 @@ class="header-section-number">6.3.2</span>
 schema from disk and reports validation results in human-readable form.
 The entrypoint <code>scripts/validate.sh</code> exits 0 when the
 document is valid and non-zero with a detailed error message otherwise.
-The validator tool is used in the project pipeline to validate
-<code>manuscript_variables.json</code> against its expected schema
-before manuscript rendering.</p>
+its <code>scripts/schema.json</code> requires <code>name</code> and
+<code>version</code>, and the test suite exercises both valid and
+invalid payloads with real subprocesses.</p>
 <h3 data-number="6.3.3" id="template_skill"><span
 class="header-section-number">6.3.3</span>
 <code>template_skill</code></h3>
@@ -1704,10 +2015,18 @@ project’s tests or pipeline, by design. Offline reproducibility is a
 stated requirement of this exemplar (see the front-matter
 Reproducibility Checklist), and no CI job in this repository injects
 <code>OPENAI_API_KEY</code> into this project’s test run.
-<code>template_code_executor</code> and <code>template_validator</code>,
-by contrast, are fully local and deterministic — see the Execution-Proof
-Testing subsection below for how this project actually exercises
-them.</p>
+<code>template_code_executor</code>, <code>template_validator</code>,
+and <code>template_model</code> are fully local and deterministic.</p>
+<h3 data-number="6.3.4" id="template_model"><span
+class="header-section-number">6.3.4</span>
+<code>template_model</code></h3>
+<p>A pre-trained linear-regression model exemplar. It predicts a numeric
+target from <code>hours_studied</code> using fixed coefficients in
+<code>model_weights.json</code>; <code>scripts/predict.sh</code> reads
+<code>{"hours_studied": number}</code> and returns a JSON prediction.
+The manifest declares the weights file as an entrypoint, so the same
+discovery and existence-validation contract covers both executable
+scripts and model data.</p>
 <h2 data-number="6.4" id="the-tools_invoker-module"><span
 class="header-section-number">6.4</span> The <code>tools_invoker</code>
 Module</h2>
@@ -1849,7 +2168,9 @@ the machine this manuscript was rendered on, the code-executor tests
 skip (no <code>timeout</code>/<code>gtimeout</code> on this macOS host)
 while the validator tests run for real, which is itself a demonstration
 of the skip-guard working as intended rather than masking a failure.</p>
+
 <hr />
+
 <h1 data-number="7" id="sec:integration"><span
 class="header-section-number">7</span> Integration: Unified Pipeline and
 Token Injection</h1>
@@ -1881,13 +2202,14 @@ class="header-section-number">7.2</span> Manuscript Variable Tokens</h2>
 <p>The token injection system bridges the integration pipeline and the
 manuscript prose. Tokens use double-brace syntax: <code>3</code> expands
 to the integer count of fonds successfully loaded during the most recent
-integration run. Tokens are resolved by
-<code>scripts/03_generate_manuscript.py</code>, which reads
-<code>output/data/manuscript_variables.json</code> and substitutes each
-token before the manuscript is passed to the rendering engine.</p>
+integration run. The analysis script
+<code>03_generate_manuscript.py</code> writes the current values. The
+Stage 03 hook <code>z_generate_manuscript_variables.py</code>
+regenerates those values and substitutes them into the rendered
+copy.</p>
 <figure id="fig:counts">
-<img src="figures/resource_counts.png" style="width:75.0%"
-alt="Figure 5: Runtime integration counts from manuscript_variables.json." />
+<a class="figure-full-size-link" href="../figures/resource_counts.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 5, Runtime integration counts from manuscript_variables.json."><img src="../figures/resource_counts.png" style="width:75.0%"
+alt="Bar chart comparing the runtime counts discovered for fonds, rules, and tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 5: Runtime integration counts from
 manuscript_variables.json. Bars show fonds loaded, rule sets validated,
 and tools discovered during a single pipeline run.</figcaption>
@@ -1895,7 +2217,7 @@ and tools discovered during a single pipeline run.</figcaption>
 <p>The current <code>manuscript_variables.json</code> contains the
 following summary values (see fig. <a href="#fig:counts">5</a> for a
 visual representation):</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <thead>
 <tr>
 <th>Token</th>
@@ -1920,7 +2242,7 @@ visual representation):</p>
 <td>8</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>This table is itself token-injected: the values shown are those
 produced by the pipeline, not hard-coded by the manuscript author. If
 the pipeline results change — for example, because a new fond is added —
@@ -1937,7 +2259,7 @@ Pipeline</h2>
 <p>Six thin orchestration scripts govern the integration workflow
 (fig. <a href="#fig:pipeline">7</a>, fig. <a
 href="#fig:pipelineflow">6</a>):</p>
-<table>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Scrollable data table"><table data-responsive-table="true">
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -1974,8 +2296,8 @@ href="#sec:rules">5</a>) against this project’s own tree</td>
 </tr>
 <tr>
 <td><code>scripts/05_generate_figures.py</code></td>
-<td>Render all 8 content figures plus the cover illustration</td>
-<td>9 PNG files under <code>manuscript/figures/</code></td>
+<td>Render eight content figures plus the cover illustration</td>
+<td>PNG files under <code>docs/manuscript/figures/</code></td>
 </tr>
 <tr>
 <td><code>scripts/z_generate_manuscript_variables.py</code></td>
@@ -1984,17 +2306,17 @@ into <code>output/manuscript/</code> immediately before rendering</td>
 <td>JSON file + resolved manuscript tree</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <figure id="fig:pipelineflow">
-<img src="figures/pipeline_flow.png" style="width:95.0%"
-alt="Figure 6: The six-script pipeline from source validation through token hydration, ending at the combined-PDF render step." />
+<a class="figure-full-size-link" href="../figures/pipeline_flow.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 6, The six-script pipeline from source validation through token hydration, ending at the…"><img src="../figures/pipeline_flow.png" style="width:95.0%"
+alt="Left-to-right pipeline from source validation through integration, figure generation, variable hydration, and publication rendering." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 6: The six-script pipeline from
 source validation through token hydration, ending at the combined-PDF
 render step.</figcaption>
 </figure>
 <figure id="fig:pipeline">
-<img src="figures/status_dashboard.png" style="width:85.0%"
-alt="Figure 7: Integration status dashboard showing per-resource validation results." />
+<a class="figure-full-size-link" href="../figures/status_dashboard.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 7, Integration status dashboard showing per-resource validation results."><img src="../figures/status_dashboard.png" style="width:85.0%"
+alt="Status dashboard showing pass, partial, or missing state for each resource category." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 7: Integration status dashboard
 showing per-resource validation results. Green indicates ok, amber
 indicates partial, red indicates missing.</figcaption>
@@ -2046,8 +2368,9 @@ script paths, so the pipeline can report the defect without attempting
 to invoke a non-existent script.</p></li>
 </ol>
 <figure id="fig:resilience">
-<img src="figures/resilience_layers.png" style="width:85.0%"
-alt="Figure 8: The integration layer’s three-level resilience design: resource absence, schema malformation, and script absence, each with its own graceful-degradation response." />
+<a class="figure-full-size-link" href="../figures/resilience_layers.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, The integration layer’s three-level resilience design: resource absence, schema malformation"><img src="../figures/resilience_layers.png"
+style="width:85.0%"
+alt="Layered flow showing resource absence, malformed data, and missing scripts with bounded fallback responses." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 8: The integration layer’s
 three-level resilience design: resource absence, schema malformation,
 and script absence, each with its own graceful-degradation
@@ -2066,52 +2389,23 @@ pipeline run actually encounters them (resource discovery happens before
 schema parsing, which happens before script-existence checks).</p>
 <h2 data-number="7.5" id="performance-and-overhead"><span
 class="header-section-number">7.5</span> Performance and Overhead</h2>
-<p>The resilience design above trades a small, constant amount of I/O
-overhead for the ability to degrade gracefully. Each reader performs at
-most two filesystem existence checks
-(<code>pathlib.Path.exists()</code>) before attempting a read, and every
-YAML parse uses <code>yaml.safe_load()</code> rather than a
-schema-validating parser — the module deliberately performs
-<em>structural</em> validation (parseable, expected top-level keys
-present) and leaves deep <em>semantic</em> validation to the dedicated
-<code>strong_rule_evaluator</code> module (sec. <a
-href="#sec:rules">5</a>) rather than paying that cost on every discovery
-call. In practice, <code>scripts/02_run_integration.py</code> completes
-in well under a second on the exemplar’s small fond/rule/tool counts;
-the design does not attempt to optimise for repositories with thousands
-of fonds, since the target use case is a curated, human-reviewed set of
-shared resources rather than a large-scale data catalogue.</p>
+<p>The readers check filesystem paths and parse YAML locally. Discovery
+checks basic structure, while the separate semantic evaluator tests
+concrete project evidence against strong rules (sec. <a
+href="#sec:rules">5</a>). The integration targets a curated set of
+shared resources. The repository does not include throughput
+measurements for large resource collections.</p>
 <h2 data-number="7.6" id="test-coverage"><span
 class="header-section-number">7.6</span> Test Coverage</h2>
-<p>The eight <code>src/</code> modules — <code>fonds_reader</code>,
-<code>rules_applier</code>, <code>tools_invoker</code>,
-<code>integration</code>, <code>figures</code>,
-<code>strong_rule_evaluator</code>, <code>manuscript_variables</code>,
-and <code>type_defs</code> — are covered by tests across nine test files
-in <code>tests/</code>, including property-based tests
-(<code>test_property_based.py</code>) and coverage-extras tests
-targeting previously-uncovered branches
-(<code>test_coverage_extras.py</code>). Tests use real file paths, real
-YAML files, and real BibTeX content rather than mocks, ensuring that
-coverage numbers reflect genuine code paths through the
-resource-discovery logic. The current coverage report shows combined
-line coverage comfortably above the project’s 90% floor;
-<code>strong_rule_evaluator.py</code>, the newest and most branch-heavy
-module, has the most room for additional edge-case tests, while the
-remaining seven modules are at or near 100%. These exact test/coverage
-counts drift as the suite grows — treat the figures above as a snapshot,
-not a frozen claim, and re-run
-<code>uv run pytest … --cov-report=term</code> for the current numbers.
-The <code>tests/test_integration.py</code> suite includes an end-to-end
-test that calls <code>run_integration_demo()</code> and asserts that the
-<code>summary</code> dict contains the expected keys with non-negative
-integer values — a contract test that verifies the token injection
-pipeline’s data source. <code>tests/test_manuscript_variables.py</code>
-adds a negative control: it monkeypatches
-<code>run_integration_demo()</code>’s return value and asserts the
-derived tokens actually change, proving the token-generation function is
-live-wired to its source rather than emitting a hard-coded constant.</p>
+<p>The suite tests real resource paths, YAML, and BibTeX. It includes
+property-based tests for input handling and a 90% coverage floor for
+<code>src/</code>. The test run reports the measured coverage. The
+end-to-end integration test checks the summary keys and values consumed
+by token hydration. A separate negative control verifies that changed
+integration results change the emitted tokens.</p>
+
 <hr />
+
 <h1 data-number="8" id="sec:conclusion"><span
 class="header-section-number">8</span> Conclusion</h1>
 <h2 data-number="8.1" id="summary"><span
@@ -2293,6 +2587,7 @@ three readers plus <code>integration.py</code> are the minimum;
 optional extensions), update the resource directory paths in each
 reader, and replace the exemplar fond/rules/tool names with their
 own.</p>
+
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-Brown2020gpt3" class="csl-entry" role="listitem">

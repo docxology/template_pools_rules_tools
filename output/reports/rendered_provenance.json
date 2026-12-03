@@ -1,0 +1,95 @@
+{
+  "consumed_manuscript": [
+    {
+      "rendered_path": "output/manuscript/00_frontmatter.md",
+      "rendered_sha256": "bfb55a8a5e4f2ed794195d47f79bd1f5669132de3c9c1f709a18ddadb6640b30",
+      "source_path": "docs/manuscript/00_frontmatter.md",
+      "source_sha256": "bfb55a8a5e4f2ed794195d47f79bd1f5669132de3c9c1f709a18ddadb6640b30"
+    },
+    {
+      "rendered_path": "output/manuscript/01_abstract.md",
+      "rendered_sha256": "bbbb5ac0b9120d4f33fc8cf279739a56834acbd01f97d409702163fcc08324a4",
+      "source_path": "docs/manuscript/01_abstract.md",
+      "source_sha256": "071b82e4ec35bf97c0660363464f6a6c38efa9f35f85af344fd8859ba3a6b388"
+    },
+    {
+      "rendered_path": "output/manuscript/02_introduction.md",
+      "rendered_sha256": "36e7b2349ea4042ebf61e41a9a703ca8ddf08deb4b476751a85ebfed8318c421",
+      "source_path": "docs/manuscript/02_introduction.md",
+      "source_sha256": "36e7b2349ea4042ebf61e41a9a703ca8ddf08deb4b476751a85ebfed8318c421"
+    },
+    {
+      "rendered_path": "output/manuscript/03_pools.md",
+      "rendered_sha256": "1fb64b0c943041c58af1bb2161a71accf9af4b31f7954d799fd1135f42d9e810",
+      "source_path": "docs/manuscript/03_pools.md",
+      "source_sha256": "89be2db41698baba9621abccf8dca4bdd835ce65d5395aa3ef3ac0aaa29ef1f8"
+    },
+    {
+      "rendered_path": "output/manuscript/04_rules.md",
+      "rendered_sha256": "21b9939bdfff2b6cb3893dc624e10235cb1fa3b47a14265d54d9dc79554624b0",
+      "source_path": "docs/manuscript/04_rules.md",
+      "source_sha256": "57ff59c656a52ccdebfb844362564f478b3f42787773f83bdd665cd3239a5531"
+    },
+    {
+      "rendered_path": "output/manuscript/05_tools.md",
+      "rendered_sha256": "430f4171077e49d3ce9dd921c9afb6a689206743f61ee784a9ed21f8c3cfa634",
+      "source_path": "docs/manuscript/05_tools.md",
+      "source_sha256": "8598460d0d68b5be1045851551ddff752598cecaba1f2c905fb78bd793e9d40d"
+    },
+    {
+      "rendered_path": "output/manuscript/06_integration.md",
+      "rendered_sha256": "33433da03b1108b49b0cc910005b1918898e686b92d5a2eecfc9f385dfc51310",
+      "source_path": "docs/manuscript/06_integration.md",
+      "source_sha256": "d24e2401646e0e0867044e28963a185e5abee003ea1030530b4ffde28ecf5821"
+    },
+    {
+      "rendered_path": "output/manuscript/07_conclusion.md",
+      "rendered_sha256": "f5662b707579afbaf98315476b35c0723f98b6adbed0fce2586202cbe2c4eaca",
+      "source_path": "docs/manuscript/07_conclusion.md",
+      "source_sha256": "2ac03407d9da83f153262e9b28f983c03ab59af5b7c24fab65b59946f997bef5"
+    }
+  ],
+  "evidence_files": {
+    "artifact_manifest": {
+      "path": "output/reports/artifact_manifest.json",
+      "sha256": "1364eb2d84cdf5c4320c403b9d491ea1763e8b806ec7fea25e95cde09512853f",
+      "size_bytes": 14249
+    },
+    "combined_manuscript": {
+      "path": "output/web/_combined_manuscript.md",
+      "sha256": "de6626205cfffd9b4bc7f0867408fa2eab28c2f29cd12e573716413ee815d7e1",
+      "size_bytes": 59891
+    },
+    "composition_manifest": {
+      "path": "output/reports/manuscript_composition.json",
+      "sha256": "05c4ebefd0b73eba7d1f97b18c23415bb5e7434a20764aa8b83eff25760e7d65",
+      "size_bytes": 2121
+    },
+    "validation_report": {
+      "path": "output/reports/validation_report.json",
+      "sha256": "412a949c9bfcb430859b420a4aa7894da3e5eae7a804394a473bd060b16e0810",
+      "size_bytes": 10895
+    }
+  },
+  "evidence_mode": "validated-co-snapshot-fingerprint-bridge",
+  "fingerprints": {
+    "config": {
+      "file_count": 15,
+      "sha256": "1a786966d9a6e6ca6bb8c79688d4bd2e8f6b395b051f4618b3a5024877ff9189"
+    },
+    "output": {
+      "file_count": 44,
+      "sha256": "af5cdf0981ba9028868f25b077a4ca06b810016f6d92c42ff1dbb1454be239b1"
+    },
+    "source": {
+      "file_count": 46,
+      "sha256": "a58fc7666b65a662f4e9f7e22ffef1a2f0105b5ff9597fa4a9cca285ecde39ee"
+    },
+    "stage": {
+      "file_count": 1650,
+      "sha256": "2e22fab62669520517a9bf112b9dc5bc1d801787aebf51c9bcf4135813fb2feb"
+    }
+  },
+  "project": "working/template_pools_rules_tools",
+  "schema_version": "template-rendered-provenance-v2"
+}
