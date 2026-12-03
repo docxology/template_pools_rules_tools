@@ -22,7 +22,7 @@ entrypoints:
   - scripts/validate.sh
 ```
 
-The `type` field determines the invocation contract the consumer should expect. The `entrypoints` list names the files that must exist on disk; the `tools_invoker` module validates their presence at discovery time rather than at invocation time, making failures visible early in the pipeline rather than at runtime. @fig:toolcontract visualises the stdin/stdout/exit-code contract for all four template tools side by side. note that the *shape* of stdin and stdout differs per tool while the *presence* of a well-defined contract does not — this is what makes `tools_invoker` able to discover and validate any tool generically without knowing its payload schema.
+The `type` field determines the invocation contract the consumer should expect. The `entrypoints` list names the files that must exist on disk; the `tools_invoker` module validates their presence at discovery time rather than at invocation time, making failures visible early in the pipeline rather than at runtime. @fig:toolcontract visualises the stdin/stdout/exit-code contract for all four template tools side by side. note that the *shape* of stdin and stdout differs per tool while the *presence* of a well-defined contract does not — this is what makes `tools_invoker` able to discover and validate any tool generically without knowing its payload schema.`\ifdefined\insertframenumber\else\AddToHookNext{env/figure/after}{\newpage}\fi`{=latex}
 
 ![Invocation contract for the four template tools: stdin payload, tool behaviour, and stdout/exit-code shape.](../../output/figures/tool_contract.png){#fig:toolcontract width=90%}
 
