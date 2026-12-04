@@ -34,9 +34,18 @@ release date and update the citation sidecars and publication status
 together. Keep the concept DOI for the series and use the new edition's
 assigned version DOI and record URL.
 
-Preserve the tracked output from the previous release until preparing
-another release. Build from the committed edition source using the
+Build from the committed edition source using the
 [pinned integration and render](quickstart.md#full-integration-and-render).
 Check the PDF contents destinations, chapter HTML, and slide decks. Keep
 the validated reports, manifest, and checksums with the same reader bytes
 in the repository and release bundle.
+
+## Finding the readers
+
+The [tracked PDF](../output/pdf/template_pools_rules_tools_combined.pdf)
+and [tracked HTML](../output/web/index.html) follow the working edition.
+An unreleased reader uses the date of its source snapshot. Use the
+[GitHub release page](https://github.com/docxology/template_pools_rules_tools/releases)
+to find the published source tag and its checksummed reader archive.
+The manuscript configuration records the version DOI and archive URL
+for the last published edition.
