@@ -19,14 +19,20 @@ from infrastructure.documentation.generated_figure_registry import (  # noqa: E4
     publish_generated_figures,
 )
 
-from src.figures import FIGURE_REGISTRY_SCHEMA, INTEGRATION_FIGURE_SPECS, all_figures  # noqa: E402
-from src.integration import derive_dashboard_data, run_integration_demo  # noqa: E402
-from src.project_paths import manuscript_source_dir  # noqa: E402
+from template_pools_rules_tools.figures.figures import (  # noqa: E402
+    FIGURE_REGISTRY_SCHEMA,
+    INTEGRATION_FIGURE_SPECS,
+    all_figures,
+)
+from template_pools_rules_tools.tools.integration import (  # noqa: E402
+    derive_dashboard_data,
+    run_integration_demo,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 logger = logging.getLogger(__name__)
 
-_FIGURES_DIR = manuscript_source_dir(_PROJECT_DIR) / "figures"
+_FIGURES_DIR = _PROJECT_DIR / "output" / "figures"
 _OUTPUT_FIGURES_DIR = _PROJECT_DIR / "output" / "figures"
 
 
@@ -68,11 +74,9 @@ def main() -> int:
     """CLI entry point."""
     written = generate_assets()
 
-    # docs/manuscript/figures/ is the git-tracked canonical location (resolved by
-    # the combined-PDF render via its manuscript-dir resource path). Mirror a
-    # disposable copy to output/figures/ too, since the Beamer slide renderer
-    # (infrastructure/rendering/slides_renderer.py) hard-codes that location
-    # when rewriting \includegraphics paths for per-section slide decks.
+    # Current figures and their registry belong to the disposable output tree.
+    # The renderers resolve these generated assets from output/figures/; keep
+    # the checked-in manuscript figures unchanged throughout analysis.
     for path in written:
         print(path)
 

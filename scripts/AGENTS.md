@@ -1,8 +1,11 @@
 # Scripts — template_pools_rules_tools
 
-Thin orchestrators: validate sources, run integration, generate manuscript
-variables, validate strong-rule compliance, and generate figures. Business
-logic lives in `src/`.
+Thin orchestrators: they run source checks, integration, manuscript-variable
+generation, strong-rule compliance checks, and figure generation. Business
+logic lives in `src/`. Source validation fails closed: non-compliant sources
+stop the run before any figures generate rather than shipping contradictions
+(negative control: `tests/rules/test_strong_rule_evaluator.py::test_section_schema_flags_missing_section`
+proves the validator fires on a missing section).
 
 ## Files
 
@@ -15,17 +18,13 @@ logic lives in `src/`.
 | `05_generate_figures.py` | Generate the nine PNG assets and the eight-label registry. |
 | `z_generate_manuscript_variables.py` | Hydrate tokens into the render tree. |
 
-`05_generate_figures.py` runs the real integration-derived figure set, mirrors
-it to `output/figures/`, and writes `figure_registry.json` only after the eight
-referenced figures declared in `src/figures.py` are present. Cover art remains
+`05_generate_figures.py` renders the real integration-derived figure set directly
+to `output/figures/`, preserving checked-in manuscript assets, and writes
+`figure_registry.json` only after the eight
+referenced figures declared in `src/figures/figures.py` are present. Cover art remains
 an unreferenced extra and is not misrepresented as manuscript evidence.
-
-`05_generate_figures.py` and `z_generate_manuscript_variables.py` import the
-template monorepo's `infrastructure/` package at module scope, so they only run
-inside a full template checkout — from this standalone repository, run
-`01`–`04` (see [`../STANDALONE.md`](../STANDALONE.md)).
 
 ## See also
 
 - [`../AGENTS.md`](../AGENTS.md)
-- [Reference](../docs/reference/scripts.md)
+- [`README.md`](README.md)

@@ -1,4 +1,4 @@
-# docs/manuscript/figures/ — template_pools_rules_tools
+# manuscript/figures/ — template_pools_rules_tools
 
 Registry-backed figure sources referenced from manuscript sections.
 

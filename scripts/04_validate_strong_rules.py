@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """04_validate_strong_rules.py — Semantic evaluation of strong rule schemas.
 
-Run from this repository root (template monorepo: prefix the path with
-``projects/templates/template_pools_rules_tools/``):
-    uv run python scripts/04_validate_strong_rules.py
+Run from the repository root:
+    uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py
 """
 
 from __future__ import annotations
@@ -15,7 +14,7 @@ import sys
 _PROJECT_DIR = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_PROJECT_DIR))
 
-from src.strong_rule_evaluator import (  # noqa: E402
+from template_pools_rules_tools.rules.strong_rule_evaluator import (  # noqa: E402
     evaluate_strong_rules,
     load_rule_context_from_project,
 )
@@ -55,9 +54,7 @@ def main() -> int:
         result = evaluate_strong_rules(rule_set, context)
         sym = "✓" if result["passed"] else "✗"
         print(
-            f"  {sym}  {rule_set} — "
-            f"evaluations={len(result['evaluations'])}  "
-            f"violations={result['violation_count']}"
+            f"  {sym}  {rule_set} — evaluations={len(result['evaluations'])}  violations={result['violation_count']}"
         )
         for evaluation in result["evaluations"]:
             if evaluation["passed"]:

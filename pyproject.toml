@@ -13,11 +13,18 @@ description = "Meta-project demonstrating fonds, tools, and rules integration"
 authors = [
     {name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"}
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.14"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
+    "research-project-template==5.2.0",
     "pyyaml>=6.0",
     "matplotlib>=3.7.0",
-    "pillow>=12.3.0",
+    # 13.0.0 is the first Pillow release with no open advisory: 12.3.0 carries 130 critical and 598 high alerts in this repository. Do not lower this floor.
+    "pillow>=13.0.0",
     "jsonschema>=4.0.0",
 ]
 
@@ -36,6 +43,18 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short --strict-markers"
+markers = [
+    "requires_ollama: requires a live Ollama server and model; excluded by default and explicitly opt in with -m requires_ollama. See docs/development/optional-dependencies.md",
+    "requires_docker: requires an explicitly prepared Docker daemon; excluded by default",
+    "network: requires explicitly enabled live network access; provider eligibility and credentials must be verified before execution",
+    "slow: mark test as slow running",
+    "bench: performance benchmark tests",
+    "benchmark: opt-in benchmark tests, including pytest-benchmark settings",
+    "performance: opt-in performance suite alias; excluded by default",
+    "long_running: heavy end-to-end test families; excluded by quick and release profiles",
+    "private_project: tests for private sidecar project tooling",
+    "external_fixture: tests requiring downloaded external fixture trees",
+]
 
 [tool.coverage.run]
 source = ["src"]
@@ -57,19 +76,10 @@ exclude_lines = [
 ]
 
 [tool.uv]
-# These releases supply CPython 3.15 wheels. Earlier runtimes keep their own lock selections.
-constraint-dependencies = [
-    "matplotlib>=3.11.2; python_version >= '3.15'",
-    "contourpy>=1.4.0; python_version >= '3.15'",
-    "hypothesis>=6.170.27; python_version >= '3.15'",
-    "kiwisolver>=1.5.1; python_version >= '3.15'",
-    "librt>=0.17.0; python_version >= '3.15'",
-    "numpy>=2.5.5; python_version >= '3.15'",
-    "pyyaml>=6.0.4; python_version >= '3.15'",
-]
+# Inherits workspace settings from root pyproject.toml
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.14"
 strict = true
 ignore_missing_imports = true
 allow_untyped_defs = false
@@ -88,7 +98,9 @@ module = ["yaml", "csv", "matplotlib.*"]
 ignore_missing_imports = true
 
 [tool.ruff]
-target-version = "py311"
+# Source stays parseable by pre-3.14 parsers, so the formatter keeps optional
+# `except (A, B):` parentheses; the runtime floor remains `requires-python`.
+target-version = "py313"
 line-length = 100
 
 [tool.ruff.lint]
@@ -96,3 +108,12 @@ select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "ARG", "PTH"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/*.py" = ["E402", "E501", "N999"]  # Executable stage names and path bootstrap imports
+
+# Compatibility contract for this independent exemplar release.
+[tool.template]
+platform_version = "5.2.0"
+tested_python_versions = ["3.14", "3.15"]
+required_unpaid_capabilities = ["bundled-resource-execution"]
+
+[tool.uv.sources]
+research-project-template = { path = "../../..", editable = true }

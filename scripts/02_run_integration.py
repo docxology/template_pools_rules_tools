@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """02_run_integration.py — Run the full fonds/rules/tools integration demo.
 
-Run from this repository root (template monorepo: prefix the path with
-``projects/templates/template_pools_rules_tools/``):
-    uv run python scripts/02_run_integration.py
+Run from the repository root:
+    uv run python projects/templates/template_pools_rules_tools/scripts/02_run_integration.py
 """
 
 from __future__ import annotations
@@ -16,7 +15,7 @@ import sys
 _PROJECT_DIR = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_PROJECT_DIR))
 
-from src.integration import run_integration_demo
+from template_pools_rules_tools.tools.integration import run_integration_demo
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 
