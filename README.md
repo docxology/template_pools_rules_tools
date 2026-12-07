@@ -1,5 +1,7 @@
 # Pools, Rules, and Tools
 
+**Publication:** Pools, Rules, and Tools — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.21298888](https://doi.org/10.5281/zenodo.21298888) · [Cite this work](CITATION.cff)
+
 This Python exemplar discovers read-only Template resource pools, checks rules
 against the current project, and validates declared tool entrypoints. It renders
 a paper with integration counts, evidence figures, and a bibliography.
