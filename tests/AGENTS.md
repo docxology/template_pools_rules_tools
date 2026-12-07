@@ -1,28 +1,30 @@
 # tests/ — template_pools_rules_tools
 
-Project tests (90% coverage floor on `src/`, configured in `pyproject.toml`;
-see the [verification guide](../docs/quickstart.md) for the shared-resource setup). Real fixtures under `fonds/`,
+Project tests (90% coverage floor on `src/`). Real fixtures under `fonds/`,
 `rules/`, and `tools/` template trees — no mocks.
+
+Figure-count tests must derive expectations from `INTEGRATION_FIGURE_SPECS` and
+`COVER_FIGURE_FILENAMES` and include a changed-contract negative control; a
+literal expected total can conceal drift between generated assets and prose.
 
 ## Running
 
 ```bash
-# From this repository root (monorepo: prefix with
-# projects/templates/template_pools_rules_tools/ and run from the monorepo root)
-uv run pytest tests/ --cov=src --cov-fail-under=90
+uv run pytest projects/templates/template_pools_rules_tools/tests/ \
+  --cov=projects/templates/template_pools_rules_tools/src --cov-fail-under=90
 ```
 
 ## Files
 
-The suite currently contains eleven test modules:
+The suite's project-owned test modules are:
 
-`test_coverage_extras.py`, `test_figures.py`, `test_fonds_reader.py`,
-`test_generate_figures_script.py`, `test_integration.py`,
-`test_manuscript_variables.py`, `test_property_based.py`,
-`test_resource_schema.py`, `test_rules_applier.py`,
-`test_strong_rule_evaluator.py`, and `test_tools_invoker.py`.
+Tests mirror the `src/` subpackage layout (SUBMODULAR): `tools/test_coverage_extras.py`,
+`tools/test_fonds_reader.py`, `tools/test_integration.py`, `tools/test_property_based.py`,
+`tools/test_resource_schema.py`, `tools/test_tools_invoker.py`; `rules/test_rules_applier.py`,
+`rules/test_strong_rule_evaluator.py`; `figures/test_figures.py`,
+`figures/test_generate_figures_script.py`, `figures/test_manuscript_variables.py`.
 
 ## See also
 
 - [`../AGENTS.md`](../AGENTS.md)
-- [Reference](../docs/reference/tests.md)
+- [`README.md`](README.md)

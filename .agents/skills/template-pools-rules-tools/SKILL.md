@@ -26,25 +26,20 @@ validating the three-resource architecture (fonds, rules, tools).
 ## Quick Reference
 
 ```bash
-# From this repository root (monorepo: prefix with
-# projects/templates/template_pools_rules_tools/ and run from the monorepo root)
-uv run pytest tests/ --cov=src --cov-fail-under=90
-# 90% floor and the strong-rule/receipt tests need the monorepo's
-# fonds/, rules/, and tools/ trees; a bare src/ checkout reaches ~65%.
+# From the repository root
+uv run pytest projects/templates/template_pools_rules_tools/tests/ \
+  --cov=projects/templates/template_pools_rules_tools/src --cov-fail-under=90
 
-uv run python scripts/01_validate_sources.py
-uv run python scripts/02_run_integration.py
-uv run python scripts/03_generate_manuscript.py
-uv run python scripts/04_validate_strong_rules.py
+uv run python projects/templates/template_pools_rules_tools/scripts/01_validate_sources.py
+uv run python projects/templates/template_pools_rules_tools/scripts/02_run_integration.py
+uv run python projects/templates/template_pools_rules_tools/scripts/03_generate_manuscript.py
+uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py
+uv run python projects/templates/template_pools_rules_tools/scripts/05_generate_figures.py
+uv run python projects/templates/template_pools_rules_tools/scripts/z_generate_manuscript_variables.py
 
-# Monorepo-only (import the `infrastructure/` package):
-uv run python scripts/05_generate_figures.py
-uv run python scripts/z_generate_manuscript_variables.py
-
-# Monorepo pipeline stages:
 uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_pools_rules_tools
 uv run python scripts/pipeline/stage_03_render.py --project templates/template_pools_rules_tools
-uv run python scripts/runner/execute_pipeline.py --project templates/template_pools_rules_tools --core-only
+uv run python scripts/runner/execute_pipeline.py --project templates/template_pools_rules_tools --mode core
 ```
 
 ## Pitfalls
@@ -54,9 +49,9 @@ uv run python scripts/runner/execute_pipeline.py --project templates/template_po
 - **No mocks.** Tests use real template paths, temp dirs, or `pytest.mark.skipif` when files are absent.
 - **Outputs are disposable.** Regenerate `output/` via pipeline stages; do not hand-edit copied deliverables.
 - **Repo root resolution.** `src/*` resolves the monorepo root four levels above each module file.
-- **`docs/manuscript/preamble.md` needs a closed ` ```latex ``` ` fence.** An unfenced file silently drops every multi-line directive (geometry, hypersetup, tcolorbox) via a whitelist fallback — only single-line `\usepackage{}`/`\newcommand{}` survive. Always verify with `extract_preamble()` after editing.
+- **`manuscript/preamble.md` needs a closed ` ```latex ``` ` fence.** An unfenced file silently drops every multi-line directive (geometry, hypersetup, tcolorbox) via a whitelist fallback — only single-line `\usepackage{}`/`\newcommand{}` survive. Always verify with `extract_preamble()` after editing.
 - **Manuscript tokens must be `{{UPPERCASE_KEY}}`, never lowercase-dotted.** `infrastructure/rendering/manuscript_injection.py`'s regex only matches uppercase; a `{{integration.foo}}`-style token silently never resolves. The pipeline also requires `scripts/z_generate_manuscript_variables.py` to exist by that exact name — `run_manuscript_variable_script()` no-ops if it's absent.
-- **`src/figures.py::INTEGRATION_FIGURE_SPECS` is the figure-provenance source.** It does not auto-insert images — every figure still needs a real `![caption](../../output/figures/x.png){#fig:label}` block in the manuscript body, or its `@fig:` cross-reference renders as a literal `??`.
+- **`src/figures/figure_support.py::INTEGRATION_FIGURE_SPECS` (re-exported from `src/figures/figures.py`) is the figure-provenance source.** It does not auto-insert images — every figure still needs a real `![caption](figures/x.png){#fig:label}` block in the manuscript body, or its `@fig:` cross-reference renders as a literal `??`.
 - **Generated provenance is separate from config metadata.**
   `05_generate_figures.py` binds the eight real manuscript labels to the PNGs
   produced in that run and writes `output/figures/figure_registry.json`; a
@@ -68,7 +63,7 @@ uv run python scripts/runner/execute_pipeline.py --project templates/template_po
 
 - Project contract: [`AGENTS.md`](../../../AGENTS.md)
 - README: [`README.md`](../../../README.md)
-- TODO: [`TODO.md`](../../../docs/TODO.md)
-- Fonds layer: [`fonds/AGENTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/fonds/AGENTS.md)
-- Rules layer: [`rules/AGENTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/rules/AGENTS.md)
-- Tools layer: [`tools/AGENTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/tools/AGENTS.md)
+- TODO: [`TODO.md`](../../../TODO.md)
+- Fonds layer: [`fonds/AGENTS.md`](../../../../../../fonds/AGENTS.md)
+- Rules layer: [`rules/AGENTS.md`](../../../../../../rules/AGENTS.md)
+- Tools layer: [`tools/AGENTS.md`](../../../../../../tools/AGENTS.md)

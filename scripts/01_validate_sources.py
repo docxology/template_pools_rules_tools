@@ -2,9 +2,8 @@
 """01_validate_sources.py — Validate that all fonds, rules, and tools sources exist
 and are well-formed.
 
-Run from this repository root (template monorepo: prefix the path with
-``projects/templates/template_pools_rules_tools/``):
-    uv run python scripts/01_validate_sources.py
+Run from the repository root:
+    uv run python projects/templates/template_pools_rules_tools/scripts/01_validate_sources.py
 """
 
 from __future__ import annotations
@@ -17,9 +16,16 @@ import sys
 _PROJECT_DIR = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_PROJECT_DIR))
 
-from src.fonds_reader import read_bibliography_fond, read_contacts_fond, read_datasets_fond
-from src.rules_applier import validate_against_rules
-from src.tools_invoker import discover_tools, validate_tool_scripts_exist
+from template_pools_rules_tools.rules.rules_applier import validate_against_rules
+from template_pools_rules_tools.tools.fonds_reader import (
+    read_bibliography_fond,
+    read_contacts_fond,
+    read_datasets_fond,
+)
+from template_pools_rules_tools.tools.tools_invoker import (
+    discover_tools,
+    validate_tool_scripts_exist,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 logger = logging.getLogger(__name__)
@@ -91,9 +97,7 @@ def main() -> int:
             v = validate_tool_scripts_exist(tool["name"])
             sym = "✓" if v["valid"] else "✗"
             print(
-                f"  {sym}  {tool['name']} — "
-                f"entrypoints={len(v['entrypoints'])}  "
-                f"missing={len(v['missing'])}"
+                f"  {sym}  {tool['name']} — entrypoints={len(v['entrypoints'])}  missing={len(v['missing'])}"
             )
             if not v["valid"]:
                 errors.append(f"tool {tool['name']}: missing scripts {v['missing']}")

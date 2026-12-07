@@ -1,13 +1,13 @@
-# docs/manuscript/config.yaml
+# manuscript/config.yaml
 # Pools, Rules, and Tools: A Template-Integrated Resource Architecture
 # Live configuration for the template_pools_rules_tools exemplar.
 
 paper:
   title: "Pools, Rules, and Tools: A Template-Integrated Resource Architecture"
-  subtitle: "A Meta-Project Demonstrating Fonds, Rules, and Tools Integration in Research Software (Unreleased v2.0.0)"
+  subtitle: "A Meta-Project Demonstrating Fonds, Rules, and Tools Integration in Research Software"
   short_title: "Pools, Rules, and Tools"
   version: "2.0.0"
-  date: "2026-12-03"
+  date: "2026-07-10"
   keywords:
     - research software engineering
     - monorepo architecture
@@ -18,7 +18,6 @@ paper:
     - graceful degradation
   cover:
     image: "figures/cover_art.png"
-    alt: "Cover titled Pools, Rules, and Tools with three bands labeled Fonds, Rules, and Tools."
 
 authors:
   - name: "Daniel Ari Friedman"
@@ -30,6 +29,7 @@ authors:
 publication:
   release_status: "unreleased"
   intended_version: "2.0.0"
+  platform_version: "5.2.0"
   last_published_version: "1.0.0"
   doi: "10.5281/zenodo.21298888"
   doi_status: "DOI published"
@@ -39,12 +39,15 @@ publication:
   license: "CC-BY-4.0"
   venue: "Journal of Open Source Software"
   status: "preprint"
+  preprint_server: "arXiv"
+  preprint_id: "2026.00000"
   version_record: "https://zenodo.org/records/21298889"
 
 # Project-owned settings are namespaced so the generic renderer can distinguish
 # them from infrastructure configuration. Figure provenance lives in
-# `src/figures.py::FIGURE_SPECS`; integration inputs are discovered from the
-# public resource pools rather than duplicated here.
+# `src/figures/figure_support.py::INTEGRATION_FIGURE_SPECS`; the layout-only cover lives
+# in the separate `COVER_FIGURE_FILENAMES` contract. Integration inputs are
+# discovered from the public resource pools rather than duplicated here.
 project_config:
   strong_rules:
     canonical_sections:

@@ -1,42 +1,39 @@
-# docs/AGENTS.md — template_pools_rules_tools
+# AGENTS.md — docs/ for template_pools_rules_tools
 
-Agent-facing notes for this repository's `docs/` directory.
+Agent-facing notes for this documentation tree. The nearest authoritative
+contracts are [`../AGENTS.md`](../AGENTS.md), [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md),
+[`../src/AGENTS.md`](../src/template_pools_rules_tools/AGENTS.md), and [`../scripts/AGENTS.md`](../scripts/AGENTS.md) —
+each wins over this file.
 
 ## Layout
 
-- `README.md` — human entry point: what the repo is, directory map, run/test
-  commands.
-- This file — agent conventions for maintaining `docs/`.
-
-## Key modules (from root AGENTS.md)
-
-- `src/type_defs.py` — all TypedDict definitions; edit there first.
-- `src/fonds_reader.py` — reads `fonds/templates/template_bibliography`,
-  `template_contacts`, `template_datasets`.
-- `src/rules_applier.py` — loads `rules/templates/template_project_rules` and
-  `template_manuscript_rules`.
-- `src/strong_rule_evaluator.py` — semantic evaluation of strong rule YAML.
-- `src/tools_invoker.py` — discovers `tools/templates/template_code_executor`
-  and other tool manifests.
-- `src/integration.py` — orchestrates all three into a combined demo result.
+- `src/` — pure readers and validators; no `infrastructure` imports.
+  Single source of truth for return shapes: `tools/type_defs.py` (TypedDicts).
+- `scripts/` — thin orchestrators calling pure domain APIs plus the declared
+  installed SDK publication/hydration adapters. Source validation fails closed:
+  non-compliant sources stop the run before figures generate (negative control:
+  `tests/rules/test_strong_rule_evaluator.py::test_section_schema_flags_missing_section`).
+- `tests/` — real file paths; skip via `pytest.mark.skipif` when files absent.
+- `manuscript/` — counts inject from `output/data/manuscript_variables.json`
+  at render time. Never hand-author total/content/cover figure counts: the
+  generator derives them from the content figure registry
+  (`src/template_pools_rules_tools/figures/figure_support.py::INTEGRATION_FIGURE_SPECS`) and the separately
+  declared cover-asset contract (`COVER_FIGURE_FILENAMES`).
 
 ## Conventions observed in this repo
 
-- Manuscript follows the shared template standard: `docs/manuscript/config.yaml` is
-  the live metadata source; `config.yaml.example` is the fork template.
-- `{{TOKEN}}` placeholders in manuscript markdown are render-time variables,
-  not defects; ground truth for integration and figure counts lives in
-  `output/data/manuscript_variables.json` (root AGENTS.md).
-- Resilience policy: `src/` functions return empty collections and log warnings
-  when resource directories are absent; tests skip via `pytest.mark.skipif`.
-- Decision memory: root `README.md` links the monorepo
-  `docs/rules/memory_and_decision_records.md` guidance (resolves inside a full
-  template checkout only).
-- Docs changes should be kept in `docs/`. Adapt source consumers when their documented inputs move.
+- Readers may report structured absence warnings for exploratory resource
+  inputs. Required public-resource, provenance, and installed acceptance gates
+  fail closed on missing or unbound resources; absence is not a successful gate.
+- Resource directories `fonds/`, `rules/`, `tools/` are read-only from this
+  project — never write back to them from project code.
+- Cover art is an unreferenced extra and must not be misrepresented as
+  manuscript evidence.
+- Keep level-two headings in manuscript sections plain-text and concise (the
+  Beamer frame splitter cannot safely reuse multi-line titles).
 
-## Scope rules for agents
+## How docs here are maintained
 
-- DOCS + MANUSCRIPT CONTENT ONLY: do not modify `src/`, `tests/`, `scripts/`,
-  or build configs when working in `docs/`.
-- Never fabricate numbers: measured counts belong to generated docs at the
-  monorepo level (`docs/_generated/COUNTS.md`), not hand-written prose here.
+- Keep this tree short and factual; one file per concern.
+- Measured counts belong in `output/data/manuscript_variables.json` and the
+  monorepo's generated `docs/_generated/COUNTS.md`, not here.
