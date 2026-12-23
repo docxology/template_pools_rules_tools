@@ -87,14 +87,14 @@
     "docs/manuscript/00_frontmatter.md": "365e1b68735e32fe22ae1dc8126f7abf597f0a162424dace7168fa00c7295467",
     "docs/manuscript/01_abstract.md": "a06665f42a694284567f6c633f51bba067c5c575ee291c9be357cc26d106e7a9",
     "docs/manuscript/02_introduction.md": "88a3ca68794757245624f2353e5fa1b6279db8964f3b2341644fec2af425b5a8",
-    "docs/manuscript/03_pools.md": "09c400a772437051e23aa52008c24595dfb5d64b659af3927b1c54a5ada06283",
-    "docs/manuscript/04_rules.md": "79b30b2c496ff19ebb12440ccaa5a7da3575cb65e678d01fadbb32ee9b309583",
+    "docs/manuscript/03_pools.md": "5599ecf14d8ccf6737079d50628a48ea2757dac635281c5ce8897363cbdf1810",
+    "docs/manuscript/04_rules.md": "49ca0d693b056b5b9a71396cd40c4430387b5dc001c9c4f53da592233442b98d",
     "docs/manuscript/05_tools.md": "9557047afd2aa4a20024e746bd70fd02f4ff1abf56c5ccb5b603e0d715a7da25",
     "docs/manuscript/06_integration.md": "e0def3087a6ca4b1ba4f7985455d60e8633177912bd9268c8904206aba4a2a7f",
     "docs/manuscript/07_conclusion.md": "85bedd26043939c4cda11abe53fd22eaf18a7e7ccb9b6bc83f9ae058c6930625",
     "docs/manuscript/AGENTS.md": "769634b5c43a538cfdb5d4c6d376b819f26e7dca4b6d0212f3a330bd92cc1505",
     "docs/manuscript/README.md": "7e05bbf19c889aa81bdfb7ade3e3878d9576ca36ffd134e145fbe8e330830399",
-    "docs/manuscript/config.yaml": "4752645ec0bb90a2cb9f066807e4674a93d94391e9884445800289af7093cc10",
+    "docs/manuscript/config.yaml": "1416686cfb635ed706ec26d8cb0175d70d07df45bc13be5440c2a066c7b7f9cc",
     "docs/manuscript/config.yaml.example": "1ab2b0fe5c7229090419a36e303a6583b2b1fc5f9d697fa45fbb8abce51f97fe",
     "docs/manuscript/figures/AGENTS.md": "c5684cd738e667ba89f1f63f131cee3773bdc26a112125986e9a5806f72380c0",
     "docs/manuscript/figures/README.md": "f0e7ccee163c115bdf93414246ab8ad783732793367b97c6674a98e8e9963a69",
@@ -112,7 +112,7 @@
     "domain_profile.yaml": "79d38c1960b5510ec27a360fa2c0e3592a2ca494266a64118cb5ceeb1e382851",
     "experiment_plan.yaml": "f70b233fb6330da5ccfdcc5dcb5fb2a5b1f3bd9bfbafefd974715fd08e050b95",
     "export.toml": "e9148f3f31689cbbfcf152873c6e69061510fc08240f9a4efedc161205e8caaf",
-    "pyproject.toml": "33dc626ad759f69d4bc5c32f5c22b00c32fdc9f71b13be915326237da9db4881",
+    "pyproject.toml": "3dc2a933d52e77b2abf54449f9d8269ffb492bbb1b4d6f13e43bc564824e49ce",
     "scripts/01_validate_sources.py": "c6ca07779b1181fcb70e90171f0f498c09d4eec626629df27b354010f5995e10",
     "scripts/02_run_integration.py": "d62a2ced5c15abfa3ab178e28dc171b6d2cf023b4f2d0fc18132aaf663df227d",
     "scripts/03_generate_manuscript.py": "893f891591c08d24ca8eec63460a8e1f4819fdde0c4ea895c23ccdbea8c5e754",
@@ -166,15 +166,15 @@
     "tests/tools/test_property_based.py": "f3dae0de81fb4de40c816d25fe557d5963638291c1886dd2e27e5d4206127270",
     "tests/tools/test_resource_schema.py": "df364015933bf44b9233d2ea19612876b168ac41344240c18aa77b0f119b9c87",
     "tests/tools/test_tools_invoker.py": "8e6b3b67de2cfffc8906705c4dcfd7c4d814fd64382b2974d1015a1b91abb094",
-    "uv.lock": "78e9d8b79e6ceb126f0c1bb98c2e8018e6018da81934409c3c121bdb8fd3f70b"
+    "uv.lock": "44b7d4ac964cc4aa8cc4eeea8d76619712d07eace1fdbf30f00ac9c62d804c1b"
   },
-  "infrastructure_version": "5.2.0",
+  "infrastructure_version": "5.3.0",
   "resource_dependencies": [
     "fonds/templates",
     "rules/templates",
     "tools/templates"
   ],
   "schema_version": 2,
-  "source_commit": "5f6566160ed5787b91a20fab984d31ce1366a8ee",
+  "source_commit": "3dd13aa7c31f50c23f5b01c6db6ea01d03c2eb16",
   "source_project": "templates/template_pools_rules_tools"
 }
