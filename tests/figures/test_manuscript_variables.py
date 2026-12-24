@@ -6,13 +6,16 @@ resources (same fixtures test_integration.py relies on) — no mocks.
 
 from __future__ import annotations
 
+import json
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[2]))
 
 from template_pools_rules_tools.figures.figure_support import (
     COVER_FIGURE_FILENAMES,
+    FIGURE_REGISTRY_SCHEMA,
     INTEGRATION_FIGURE_SPECS,
     IntegrationFigureSpec,
 )
@@ -155,3 +158,31 @@ class TestGenerateVariables:
         assert result["BIB_ENTRIES"] == "777"
         assert result["FONDS_EXPECTED"] == str(len(fake_result["fonds"]))
         assert result["FONDS_LOADED"] != str(real_result["summary"]["fonds_loaded"])
+
+
+def test_tracked_manuscript_variables_cover_authored_tokens() -> None:
+    project = pathlib.Path(__file__).parents[2]
+    tokens: set[str] = set()
+    for md_file in (project / "docs" / "manuscript").glob("*.md"):
+        tokens |= set(re.findall(r"\{\{([A-Z0-9_]+)\}\}", md_file.read_text(encoding="utf-8")))
+    tracked = json.loads(
+        (project / "output" / "data" / "manuscript_variables.json").read_text(encoding="utf-8")
+    )
+    assert tokens
+    assert tokens <= set(tracked)
+
+
+def test_tracked_figure_registry_matches_integration_figure_specs() -> None:
+    project = pathlib.Path(__file__).parents[2]
+    registry = json.loads(
+        (project / "output" / "figures" / "figure_registry.json").read_text(encoding="utf-8")
+    )
+    recorded = {entry["filename"]: entry for entry in registry["figures"]}
+    assert set(recorded) == {spec.filename for spec in INTEGRATION_FIGURE_SPECS}
+    assert registry["schema_version"] == FIGURE_REGISTRY_SCHEMA
+    for spec in INTEGRATION_FIGURE_SPECS:
+        entry = recorded[spec.filename]
+        assert entry["caption"] == spec.caption
+        assert entry["generated_by"] == spec.generated_by
+        assert entry["label"] == spec.label
+        assert entry["metadata"] == {"alt_text": spec.alt_text}
