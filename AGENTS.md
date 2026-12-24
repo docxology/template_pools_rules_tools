@@ -12,7 +12,7 @@ for directory-specific rules.
 
 Ground truth for integration and figure counts lives in
 `output/data/manuscript_variables.json`; configuration is owned by
-`manuscript/config.yaml`. Content-figure counts derive from
+`docs/manuscript/config.yaml`. Content-figure counts derive from
 `src/template_pools_rules_tools/figures/figure_support.py::INTEGRATION_FIGURE_SPECS`, while the separately declared
 `COVER_FIGURE_FILENAMES` contract covers layout-only cover art.
 
@@ -41,7 +41,7 @@ reject private folders, credential files, and symlink ancestors when packaging.
 | `src/` | Pure readers and validators — no `infrastructure` imports |
 | `scripts/` | Thin orchestrators; call pure domain APIs and the declared installed SDK publication/hydration adapters |
 | `tests/` | Real files and explicit capability boundaries; exploratory reader skips/fallbacks do not establish complete exported-resource acceptance |
-| `manuscript/` | Self-contained prose sections referencing the integration |
+| `docs/manuscript/` | Self-contained prose sections referencing the integration |
 
 ---
 

@@ -342,6 +342,66 @@ def test_module_structure_flags_synthetic_glob_forbidden_pattern(tmp_path: pathl
     )
 
 
+def test_module_structure_flags_dotenv_forbidden_pattern(tmp_path: pathlib.Path) -> None:
+    """`**/.env` must be evaluated, not silently skipped as an extensionless name."""
+    strong = load_strong_rules("template_project_rules")
+    module_rule = next(entry for entry in strong if entry["filename"] == "module-structure.yaml")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "py.typed").write_text("", encoding="utf-8")
+    (src / "__init__.py").write_text("", encoding="utf-8")
+    (src / ".env").write_text("", encoding="utf-8")
+    evaluation = evaluate_strong_rule(module_rule, {"project_root": tmp_path})
+    assert evaluation["passed"] is False
+    assert any(
+        "forbidden file matched under src/: .env" in v["message"]
+        for v in evaluation["violations"]
+    )
+
+
+def test_module_structure_flags_nested_extensionless_forbidden_pattern(
+    tmp_path: pathlib.Path,
+) -> None:
+    entry = {
+        "filename": "synthetic-module-structure.yaml",
+        "schema": {
+            "rule": {
+                "name": "module_structure",
+                "forbidden_patterns": ["**/NOTES"],
+            }
+        },
+    }
+    nested = tmp_path / "src" / "pkg"
+    nested.mkdir(parents=True)
+    (nested / "NOTES").write_text("", encoding="utf-8")
+    evaluation = evaluate_strong_rule(entry, {"project_root": tmp_path})
+    assert evaluation["passed"] is False
+    assert any(
+        "forbidden file matched under src/: NOTES" in v["message"]
+        for v in evaluation["violations"]
+    )
+
+
+def test_load_rule_context_reads_docs_manuscript_layout() -> None:
+    context = load_rule_context_from_project(_PROJECT_DIR)
+    assert context["manuscript_sections"] == [
+        "Pools, Rules, and Tools: A Template-Integrated Resource Architecture",
+        "Abstract",
+        "Introduction",
+        "Pools: Fonds as Passive Data Resources",
+        "Rules: Soft and Strong Governance",
+        "Tools: Executable Entry Points",
+        "Integration: Unified Pipeline and Token Injection",
+        "Conclusion",
+    ]
+    assert len(context["references"]) == 12
+    assert context["coverage"] == {
+        "infrastructure": 60,
+        "project_src": 90,
+        "public_api": 95,
+    }
+
+
 def test_load_rule_context_does_not_inject_canonical_section_without_real_heading(
     tmp_path: pathlib.Path,
 ) -> None:

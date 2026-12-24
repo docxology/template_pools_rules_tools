@@ -378,7 +378,7 @@ class TestDefaultOutputDirectory:
             )
 
             def assert_generated(path, filename):
-                assert path == project / "manuscript" / "figures" / filename, path
+                assert path == project / "docs" / "manuscript" / "figures" / filename, path
                 with path.open("rb") as image:
                     assert image.read(8) == b"\x89PNG\r\n\x1a\n", path
 

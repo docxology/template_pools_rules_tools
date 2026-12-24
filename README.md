@@ -7,7 +7,7 @@
 In a standalone export, this repository root is the project directory and its
 scripts are `scripts/<name>.py`. In the monorepo, run from its root and prefix
 project scripts/tests with `projects/templates/template_pools_rules_tools/`.
-Copy `manuscript/config.yaml.example` to `manuscript/config.yaml` for forkable
+Copy `docs/manuscript/config.yaml.example` to `docs/manuscript/config.yaml` for forkable
 configuration; preserve the declared public-resource export bundle.
 
 A meta-project exemplar demonstrating the integration of the top-level resource directories and public tool exemplars discovered at runtime:
@@ -59,7 +59,7 @@ template_pools_rules_tools/
 ├── export.toml                     # Declared public cross-root dependencies
 ├── scripts/                        # Thin domain orchestrators
 ├── tests/                          # Domain, packaging and real process controls
-└── manuscript/                     # Configuration, prose and references
+└── docs/manuscript/                # Configuration, prose and references
 ```
 
 ## Quick Start
@@ -149,7 +149,7 @@ Publishing surface — 20 platforms, 0 published for the intended release:
 | stripe | documented | 🟡 planned | — | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` |
 | ingramspark | documented | 🟡 planned | — | `INGRAMSPARK_CLIENT_ID`, `INGRAMSPARK_CLIENT_SECRET` |
 
-_Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 🔵 reserved (identifier reserved but not yet registered by final publication) · 📚 historical reference (last published release; not intended-version publication evidence) · ⚪ available (adapter implemented and locally verifiable) · 🟡 planned. This block is generated. To update it, edit `manuscript/config.yaml`. From the `docxology/template` checkout, run `uv run python -m infrastructure.publishing.status_report --project "/path/to/project" --write`. Replace `/path/to/project` with the absolute path to the standalone checkout or a directory relative to Template, such as `projects/templates/<name>` for a bundled project._
+_Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 🔵 reserved (identifier reserved but not yet registered by final publication) · 📚 historical reference (last published release; not intended-version publication evidence) · ⚪ available (adapter implemented and locally verifiable) · 🟡 planned. This block is generated. To update it, edit `docs/manuscript/config.yaml`. From the `docxology/template` checkout, run `uv run python -m infrastructure.publishing.status_report --project "/path/to/project" --write`. Replace `/path/to/project` with the absolute path to the standalone checkout or a directory relative to Template, such as `projects/templates/<name>` for a bundled project._
 <!-- PUBLISHING-STATUS:END -->
 
 Inside the monorepo, readers use the public `fonds/templates/`,
@@ -180,5 +180,5 @@ uv run python projects/templates/template_pools_rules_tools/scripts/02_run_integ
 
 Default CI builds this template's wheel and runs focused behavioral tests. Further
 hardening can add standalone resource portability, policy faults and interrupted mirror publication. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](../../../docs/development/ci.md) for commands
+see [functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md) for commands
 and the evidence each lane establishes.

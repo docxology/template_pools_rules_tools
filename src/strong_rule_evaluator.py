@@ -21,6 +21,7 @@ explicit, separately-considered decision (see ``docs/manuscript/07_conclusion.md
 
 from __future__ import annotations
 
+import fnmatch
 import logging
 import pathlib
 import re
@@ -256,6 +257,13 @@ def _evaluate_section_schema(
     return violations
 
 
+def _forbidden_pattern_matches(relative_path: str, pattern: str) -> bool:
+    """Match a src-relative POSIX path against a declared forbidden pattern."""
+    if fnmatch.fnmatch(relative_path, pattern):
+        return True
+    return pattern.startswith("**/") and fnmatch.fnmatch(relative_path, pattern[3:])
+
+
 def _evaluate_module_structure(
     rule_name: str,
     filename: str,
@@ -293,6 +301,11 @@ def _evaluate_module_structure(
 
     forbidden_patterns = rule.get("forbidden_patterns")
     if isinstance(forbidden_patterns, list):
+        src_files = [
+            path
+            for path in src_root.rglob("*")
+            if path.is_file() and "__pycache__" not in path.parts
+        ]
         for pattern in forbidden_patterns:
             if not isinstance(pattern, str):
                 continue
@@ -301,29 +314,22 @@ def _evaluate_module_structure(
             if "**/*.pyc" in pattern:
                 continue
             basename = pattern.split("/")[-1]
-            if basename.startswith("*."):
-                ext = basename.removeprefix("*")
-                for path in src_root.rglob("*"):
-                    if not path.is_file() or "__pycache__" in path.parts:
-                        continue
-                    if path.name.endswith(ext):
-                        violations.append(
-                            StrongRuleViolation(
-                                rule_name=rule_name,
-                                filename=filename,
-                                message=f"forbidden file pattern matched under src/: {pattern}",
-                            )
-                        )
-                        break
-            elif basename.endswith(".py"):
-                if any(src_root.rglob(basename)):
-                    violations.append(
-                        StrongRuleViolation(
-                            rule_name=rule_name,
-                            filename=filename,
-                            message=f"forbidden file matched under src/: {basename}",
-                        )
+            for path in src_files:
+                relative = path.relative_to(src_root).as_posix()
+                if not _forbidden_pattern_matches(relative, pattern):
+                    continue
+                if any(char in basename for char in "*?["):
+                    message = f"forbidden file pattern matched under src/: {pattern}"
+                else:
+                    message = f"forbidden file matched under src/: {basename}"
+                violations.append(
+                    StrongRuleViolation(
+                        rule_name=rule_name,
+                        filename=filename,
+                        message=message,
                     )
+                )
+                break
 
     max_depth = rule.get("max_depth")
     if isinstance(max_depth, dict):
@@ -498,6 +504,8 @@ def load_rule_context_from_project(project_root: pathlib.Path) -> dict[str, obje
     sections: list[str] = []
     if manuscript_dir.is_dir():
         for md_file in sorted(manuscript_dir.glob("*.md")):
+            if md_file.name in {"README.md", "AGENTS.md"}:
+                continue
             first_line = md_file.read_text(encoding="utf-8").splitlines()[:1]
             if first_line and first_line[0].startswith("# "):
                 sections.append(_normalize_heading(first_line[0]))

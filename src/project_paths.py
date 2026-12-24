@@ -2,16 +2,9 @@
 
 from pathlib import Path
 
+from .template_pools_rules_tools.project_paths import manuscript_source_dir
+
 __all__ = ["manuscript_source_dir", "resource_templates_dir"]
-
-
-def manuscript_source_dir(project_root: Path) -> Path:
-    """Use the maintained layout and support existing callers with legacy trees."""
-    canonical = project_root / "docs" / "manuscript"
-    legacy = project_root / "manuscript"
-    if canonical.is_dir() or not legacy.is_dir():
-        return canonical
-    return legacy
 
 
 def resource_templates_dir(module_path: Path, layer: str) -> Path:

@@ -28,6 +28,7 @@ import pathlib
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from ..project_paths import manuscript_source_dir
 from .cover_figure import generate_cover_art
 from .figure_support import (
     BG,
@@ -91,7 +92,7 @@ def _ensure_dir(path: pathlib.Path) -> None:
 
 def _default_output_dir() -> pathlib.Path:
     here = pathlib.Path(__file__).resolve().parents[3]
-    return here / "manuscript" / "figures"
+    return manuscript_source_dir(here) / "figures"
 
 
 def _resolve_output(

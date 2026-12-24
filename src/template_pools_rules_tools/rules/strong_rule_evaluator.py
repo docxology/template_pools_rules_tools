@@ -16,11 +16,12 @@ Context keys (all optional; missing keys skip semantic checks for that rule):
 unit tests) but deliberately has no corresponding strong-rule YAML file under
 ``rules/templates/*/strong/`` yet — adding one would mean writing into the shared
 ``rules/`` tree, which this project's own read-only invariant reserves for an
-explicit, separately-considered decision (see ``manuscript/07_conclusion.md``).
+explicit, separately-considered decision (see ``docs/manuscript/07_conclusion.md``).
 """
 
 from __future__ import annotations
 
+import fnmatch
 import logging
 import pathlib
 import re
@@ -28,6 +29,7 @@ from typing import TypedDict
 
 import yaml
 
+from ..project_paths import manuscript_source_dir
 from ..tools.type_defs import StrongRuleEntry
 from .rules_applier import load_strong_rules
 
@@ -255,6 +257,13 @@ def _evaluate_section_schema(
     return violations
 
 
+def _forbidden_pattern_matches(relative_path: str, pattern: str) -> bool:
+    """Match a src-relative POSIX path against a declared forbidden pattern."""
+    if fnmatch.fnmatch(relative_path, pattern):
+        return True
+    return pattern.startswith("**/") and fnmatch.fnmatch(relative_path, pattern[3:])
+
+
 def _evaluate_module_structure(
     rule_name: str,
     filename: str,
@@ -300,6 +309,11 @@ def _evaluate_module_structure(
 
     forbidden_patterns = rule.get("forbidden_patterns")
     if isinstance(forbidden_patterns, list):
+        src_files = [
+            path
+            for path in src_root.rglob("*")
+            if path.is_file() and "__pycache__" not in path.parts
+        ]
         for pattern in forbidden_patterns:
             if not isinstance(pattern, str):
                 continue
@@ -308,28 +322,22 @@ def _evaluate_module_structure(
             if "**/*.pyc" in pattern:
                 continue
             basename = pattern.split("/")[-1]
-            if basename.startswith("*."):
-                ext = basename.removeprefix("*")
-                for path in src_root.rglob("*"):
-                    if not path.is_file() or "__pycache__" in path.parts:
-                        continue
-                    if path.name.endswith(ext):
-                        violations.append(
-                            StrongRuleViolation(
-                                rule_name=rule_name,
-                                filename=filename,
-                                message=f"forbidden file pattern matched under src/: {pattern}",
-                            )
-                        )
-                        break
-            elif basename.endswith(".py") and any(src_root.rglob(basename)):
+            for path in src_files:
+                relative = path.relative_to(src_root).as_posix()
+                if not _forbidden_pattern_matches(relative, pattern):
+                    continue
+                if any(char in basename for char in "*?["):
+                    message = f"forbidden file pattern matched under src/: {pattern}"
+                else:
+                    message = f"forbidden file matched under src/: {basename}"
                 violations.append(
                     StrongRuleViolation(
                         rule_name=rule_name,
                         filename=filename,
-                        message=f"forbidden file matched under src/: {basename}",
+                        message=message,
                     )
                 )
+                break
 
     max_depth = rule.get("max_depth")
     if isinstance(max_depth, dict):
@@ -469,8 +477,8 @@ def parse_bib_entries(bib_text: str) -> list[dict[str, object]]:
     return references
 
 
-def _load_strong_rules_config(project_root: pathlib.Path) -> dict[str, object]:
-    config_path = project_root / "manuscript" / "config.yaml"
+def _load_strong_rules_config(manuscript_dir: pathlib.Path) -> dict[str, object]:
+    config_path = manuscript_dir / "config.yaml"
     if not config_path.is_file():
         return {}
     try:
@@ -488,11 +496,11 @@ def _load_strong_rules_config(project_root: pathlib.Path) -> dict[str, object]:
 
 def load_rule_context_from_project(project_root: pathlib.Path) -> dict[str, object]:
     """Build a default evaluation context for *project_root*."""
-    manuscript_dir = project_root / "manuscript"
-    config_block = _load_strong_rules_config(project_root)
+    manuscript_dir = manuscript_source_dir(project_root)
+    config_block = _load_strong_rules_config(manuscript_dir)
 
     # `manuscript_sections` must reflect ONLY the real `# `-level headings
-    # detected in this project's own manuscript/*.md files. It must never be
+    # detected in this project's own authored manuscript files. It must never be
     # padded with `canonical_sections` from config.yaml: `section-schema.yaml`'s
     # `required_sections` is drawn from that same canonical list, so injecting
     # it here would make the "required section missing" check compare the
@@ -504,6 +512,8 @@ def load_rule_context_from_project(project_root: pathlib.Path) -> dict[str, obje
     sections: list[str] = []
     if manuscript_dir.is_dir():
         for md_file in sorted(manuscript_dir.glob("*.md")):
+            if md_file.name in {"README.md", "AGENTS.md"}:
+                continue
             first_line = md_file.read_text(encoding="utf-8").splitlines()[:1]
             if first_line and first_line[0].startswith("# "):
                 sections.append(_normalize_heading(first_line[0]))

@@ -14,9 +14,11 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT.parents[2]))
 
-from infrastructure.validation.content.figure_validator import (  # noqa: E402
-    validate_figure_registry,
+figure_validator = pytest.importorskip(
+    "infrastructure.validation.content.figure_validator",
+    reason="template monorepo `infrastructure` package not present",
 )
+validate_figure_registry = figure_validator.validate_figure_registry
 
 from template_pools_rules_tools.figures.figures import (  # noqa: E402
     COVER_FIGURE_FILENAMES,
