@@ -541,7 +541,7 @@ def generate_resilience_layers(
         (
             "Script absence",
             "Tool declares entrypoints that do not exist on disk",
-            "`validate_tool_scripts_exist()` reports `missing_scripts`",
+            "`validate_tool_scripts_exist()` reports `valid=False` with `missing`",
         ),
     ]
 

@@ -16,10 +16,21 @@ fi
 # ── Resolve a Python that can run the jsonschema validator ──────────────────
 # Prefer the repository's own virtualenv (which installs `jsonschema` via
 # `uv sync`), falling back to any python3 on PATH. Up four levels from
-# tools/templates/<name>/scripts lands at the repository root.
-REPO_VENV_PY="$(cd "${SCRIPT_DIR}" && cd ../../../.. && pwd)/.venv/bin/python"
+# tools/templates/<name>/scripts lands at the repository root; the standalone
+# bundle adds one more `_template_resources/` level. Honor an explicit
+# TEMPLATE_PYTHON override first.
+MONOREPO_VENV_PY="$(cd "${SCRIPT_DIR}" && cd ../../../.. && pwd)/.venv/bin/python"
+STANDALONE_VENV_PY="$(cd "${SCRIPT_DIR}" && cd ../../../../.. && pwd)/.venv/bin/python"
 PYTHON_BIN=""
-for candidate in "${REPO_VENV_PY}" "$(command -v python3 || true)"; do
+CANDIDATES=()
+if [[ -n "${TEMPLATE_PYTHON:-}" ]]; then
+  CANDIDATES+=("${TEMPLATE_PYTHON}")
+fi
+CANDIDATES+=("${MONOREPO_VENV_PY}" "${STANDALONE_VENV_PY}")
+if command -v python3 >/dev/null 2>&1; then
+  CANDIDATES+=("$(command -v python3)")
+fi
+for candidate in "${CANDIDATES[@]}"; do
   if [[ -n "${candidate}" && -x "${candidate}" ]] && "${candidate}" -c "import jsonschema" >/dev/null 2>&1; then
     PYTHON_BIN="${candidate}"
     break

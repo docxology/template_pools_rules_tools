@@ -88,7 +88,7 @@ wheel matching `pyproject.toml` and the complete declared
 : "${TEMPLATE_SDK_WHEEL:?Set the absolute path to the genuine matching SDK wheel}"
 uv venv --python 3.14 .venv
 uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
-.venv/bin/python -I -m pytest tests/ --cov=src --cov-fail-under=90
+.venv/bin/python -I -m pytest tests/ --cov=src --cov-report=json --cov-fail-under=90
 .venv/bin/python scripts/01_validate_sources.py
 .venv/bin/python scripts/02_run_integration.py
 .venv/bin/python scripts/03_generate_manuscript.py
@@ -151,6 +151,15 @@ Publishing surface — 20 platforms, 0 published for the intended release:
 
 _Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 🔵 reserved (identifier reserved but not yet registered by final publication) · 📚 historical reference (last published release; not intended-version publication evidence) · ⚪ available (adapter implemented and locally verifiable) · 🟡 planned. This block is generated. To update it, edit `docs/manuscript/config.yaml`. From the `docxology/template` checkout, run `uv run python -m infrastructure.publishing.status_report --project "/path/to/project" --write`. Replace `/path/to/project` with the absolute path to the standalone checkout or a directory relative to Template, such as `projects/templates/<name>` for a bundled project._
 <!-- PUBLISHING-STATUS:END -->
+
+Rendered outputs under `output/manuscript/`, `output/pdf/`, `output/web/`,
+`output/slides/`, and `output/reports/rendered_provenance.json` are snapshots
+from the last pinned-runner render and may lag the working source. Regenerate
+them with the
+[full integration and render](docs/quickstart.md#full-integration-and-render)
+before releasing an edition. `docs/manuscript/` and
+`output/data/manuscript_variables.json` remain the sources of truth for prose
+and integration counts.
 
 Inside the monorepo, readers use the public `fonds/templates/`,
 `tools/templates/`, and `rules/templates/` trees. Standalone exports and installed

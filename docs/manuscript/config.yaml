@@ -46,6 +46,8 @@ publication:
 # `src/figures/figure_support.py::INTEGRATION_FIGURE_SPECS`; the layout-only cover lives
 # in the separate `COVER_FIGURE_FILENAMES` contract. Integration inputs are
 # discovered from the public resource pools rather than duplicated here.
+# Coverage thresholds live in the shared strong rule YAML; measured coverage is
+# read from a coverage.py JSON report and never duplicated here.
 project_config:
   strong_rules:
     canonical_sections:
@@ -57,10 +59,6 @@ project_config:
       - Discussion
       - Conclusion
       - References
-    coverage:
-      infrastructure: 60
-      project_src: 90
-      public_api: 95
 
 # Rendering options
 render:

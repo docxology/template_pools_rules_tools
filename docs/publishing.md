@@ -43,8 +43,14 @@ in the repository and release bundle.
 ## Finding the readers
 
 The [tracked PDF](../output/pdf/template_pools_rules_tools_combined.pdf)
-and [tracked HTML](../output/web/index.html) follow the working edition.
-An unreleased reader uses the date of its source snapshot. Use the
+and [tracked HTML](../output/web/index.html) are snapshots from the last pinned
+runner render and may lag the working manuscript. `docs/manuscript/` is the
+source of truth for prose and configuration; regenerate `output/manuscript/`,
+`output/pdf/`, `output/web/`, `output/slides/`, and
+`output/reports/rendered_provenance.json` with the
+[pinned integration and render](quickstart.md#full-integration-and-render)
+before publishing an edition. An unreleased reader uses the date of its source
+snapshot. Use the
 [GitHub release page](https://github.com/docxology/template_pools_rules_tools/releases)
 to find the published source tag and its checksummed reader archive.
 The manuscript configuration records the version DOI and archive URL

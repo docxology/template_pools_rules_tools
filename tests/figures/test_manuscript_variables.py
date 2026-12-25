@@ -172,6 +172,15 @@ def test_tracked_manuscript_variables_cover_authored_tokens() -> None:
     assert tokens <= set(tracked)
 
 
+def test_tracked_manuscript_variables_match_fresh_generation() -> None:
+    """Tracked ground-truth values must equal a fresh integration run."""
+    project = pathlib.Path(__file__).parents[2]
+    tracked = json.loads(
+        (project / "output" / "data" / "manuscript_variables.json").read_text(encoding="utf-8")
+    )
+    assert tracked == generate_variables()
+
+
 def test_tracked_figure_registry_matches_integration_figure_specs() -> None:
     project = pathlib.Path(__file__).parents[2]
     registry = json.loads(

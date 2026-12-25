@@ -76,7 +76,7 @@ unnecessary.
 From the standalone project root:
 
 ```bash
-.venv/bin/python -I -m pytest tests/ --cov=src --cov-branch --cov-fail-under=90
+.venv/bin/python -I -m pytest tests/ --cov=src --cov-branch --cov-report=json --cov-fail-under=90
 .venv/bin/python -m mypy src/ --strict
 ```
 

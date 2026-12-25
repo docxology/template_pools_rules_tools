@@ -27,5 +27,10 @@ other applicable constraints.
 | `output/slides/` | Section slide decks when enabled |
 | `output/reports/` | Validation, figure and other output evidence, and render provenance |
 
-`output/` is also the home of the tracked publication snapshot. The
-[authored manuscript](manuscript/README.md) remains the source for edits.
+`output/manuscript/`, `output/pdf/`, `output/web/`, `output/slides/`, and
+`output/reports/rendered_provenance.json` are tracked snapshots from the last
+pinned runner render and may lag the working source. Regenerate them with the
+[full integration and render](quickstart.md#full-integration-and-render) before
+release. The [authored manuscript](manuscript/README.md) and
+`output/data/manuscript_variables.json` remain the sources for prose and
+integration counts.

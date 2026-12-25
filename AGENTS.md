@@ -82,6 +82,7 @@ Run from the repository root:
 # Tests
 uv run pytest projects/templates/template_pools_rules_tools/tests/ -v \
     --cov=projects/templates/template_pools_rules_tools/src \
+    --cov-report=json \
     --cov-fail-under=90
 
 # Types

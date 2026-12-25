@@ -44,10 +44,6 @@ project_config:
       - Discussion
       - Conclusion
       - References
-    coverage:
-      infrastructure: 60
-      project_src: 90
-      public_api: 95
 
 render:
   engine: "pandoc"

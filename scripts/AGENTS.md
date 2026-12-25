@@ -14,7 +14,7 @@ proves the validator fires on a missing section).
 | `01_validate_sources.py` | Validate fonds, rule sets, and tool manifests. |
 | `02_run_integration.py` | Run the end-to-end integration demo and write its report. |
 | `03_generate_manuscript.py` | Write integration-derived manuscript variables. |
-| `04_validate_strong_rules.py` | Evaluate strong rules against the project context. |
+| `04_validate_strong_rules.py` | Evaluate strong rules against the project context, including measured coverage from a coverage.py JSON report. |
 | `05_generate_figures.py` | Generate the nine PNG assets and the eight-label registry. |
 | `z_generate_manuscript_variables.py` | Hydrate tokens into the render tree. |
 

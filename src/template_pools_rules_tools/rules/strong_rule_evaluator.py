@@ -1,9 +1,12 @@
 """Evaluate strong rule YAML schemas against a runtime context dict.
 
-Context keys (all optional; missing keys skip semantic checks for that rule):
+Context keys (all optional except where noted; missing keys skip semantic checks
+for that rule):
 
 - ``coverage``: ``dict[str, float]`` — measured percentages keyed by constraint name
-  (``infrastructure``, ``project_src``, ``public_api``).
+  (``infrastructure``, ``project_src``, ``public_api``), read from a coverage.py
+  JSON report by :func:`load_rule_context_from_project`. Coverage thresholds fail
+  closed when no measured coverage is supplied.
 - ``manuscript_sections``: ``list[str]`` — ordered section heading names.
 - ``forbidden_sections_found``: ``list[str]`` — headings that must not appear.
 - ``references``: ``list[dict[str, object]]`` — reference records for schema checks.
@@ -22,7 +25,9 @@ explicit, separately-considered decision (see ``docs/manuscript/07_conclusion.md
 from __future__ import annotations
 
 import fnmatch
+import json
 import logging
+import os
 import pathlib
 import re
 from typing import TypedDict
@@ -39,11 +44,16 @@ __all__ = [
     "StrongRulesEvaluationResult",
     "evaluate_strong_rule",
     "evaluate_strong_rules",
+    "load_coverage_measurements",
     "load_rule_context_from_project",
     "parse_bib_entries",
 ]
 
 logger = logging.getLogger(__name__)
+
+COVERAGE_REPORT_ENV = "TEMPLATE_COVERAGE_JSON"
+_COVERAGE_REPORT_FILENAME = "coverage.json"
+_COVERAGE_KEYS = ("infrastructure", "project_src", "public_api")
 
 
 class StrongRuleViolation(TypedDict):
@@ -160,7 +170,16 @@ def _evaluate_coverage_threshold(
 ) -> list[StrongRuleViolation]:
     coverage = context.get("coverage")
     if not isinstance(coverage, dict):
-        return []
+        return [
+            StrongRuleViolation(
+                rule_name=rule_name,
+                filename=filename,
+                message=(
+                    "coverage measurement not provided in context — "
+                    "run pytest with --cov-report=json and pass the report"
+                ),
+            )
+        ]
 
     constraints = rule.get("constraints")
     if not isinstance(constraints, dict):
@@ -494,10 +513,126 @@ def _load_strong_rules_config(manuscript_dir: pathlib.Path) -> dict[str, object]
     return block if isinstance(block, dict) else {}
 
 
-def load_rule_context_from_project(project_root: pathlib.Path) -> dict[str, object]:
-    """Build a default evaluation context for *project_root*."""
+def _normalize_coverage_path(raw_path: str) -> str:
+    """Reduce a coverage.py report path to a project-relative POSIX path."""
+    normalized = raw_path.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    marker = "/src/"
+    if marker in normalized:
+        return "src/" + normalized.split(marker, 1)[1]
+    return normalized
+
+
+def _coverage_percent(summaries: list[dict[str, object]]) -> float | None:
+    """Aggregate line and branch coverage from coverage.py summary mappings."""
+    covered = 0.0
+    total = 0.0
+    for summary in summaries:
+        covered_lines = summary.get("covered_lines")
+        num_statements = summary.get("num_statements")
+        if not isinstance(covered_lines, (int, float)) or not isinstance(
+            num_statements, (int, float)
+        ):
+            continue
+        covered += float(covered_lines)
+        total += float(num_statements)
+        covered_branches = summary.get("covered_branches")
+        num_branches = summary.get("num_branches")
+        if isinstance(covered_branches, (int, float)) and isinstance(num_branches, (int, float)):
+            covered += float(covered_branches)
+            total += float(num_branches)
+    if total <= 0:
+        return None
+    return round(covered / total * 100.0, 2)
+
+
+def load_coverage_measurements(
+    report_path: pathlib.Path,
+    *,
+    package_name: str,
+) -> dict[str, float]:
+    """Read measured coverage percentages from a coverage.py JSON report.
+
+    Constraint categories are derived from the reported file paths:
+
+    - ``project_src`` aggregates every ``src/`` module.
+    - ``public_api`` aggregates the installed package ``src/<package_name>/``.
+    - ``infrastructure`` aggregates ``infrastructure/`` files when reported,
+      otherwise the top-level ``src/*.py`` compatibility modules.
+    """
+    try:
+        parsed: object = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        logger.warning("strong rules: could not read coverage report %s — %s", report_path, exc)
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    files = parsed.get("files")
+    if not isinstance(files, dict):
+        return {}
+
+    entries: list[tuple[str, dict[str, object]]] = []
+    has_infrastructure_package = False
+    for raw_path, raw_entry in files.items():
+        if not isinstance(raw_path, str) or not isinstance(raw_entry, dict):
+            continue
+        summary = raw_entry.get("summary")
+        if not isinstance(summary, dict):
+            continue
+        relative = _normalize_coverage_path(raw_path)
+        if relative.startswith("infrastructure/"):
+            has_infrastructure_package = True
+        entries.append((relative, summary))
+
+    grouped: dict[str, list[dict[str, object]]] = {key: [] for key in _COVERAGE_KEYS}
+    for relative, summary in entries:
+        if relative.startswith("src/"):
+            grouped["project_src"].append(summary)
+            if relative.startswith(f"src/{package_name}/"):
+                grouped["public_api"].append(summary)
+            remainder = relative[len("src/") :]
+            if not has_infrastructure_package and "/" not in remainder:
+                grouped["infrastructure"].append(summary)
+        elif relative.startswith("infrastructure/"):
+            grouped["infrastructure"].append(summary)
+
+    measurements: dict[str, float] = {}
+    for key in _COVERAGE_KEYS:
+        value = _coverage_percent(grouped[key])
+        if value is not None:
+            measurements[key] = value
+    return measurements
+
+
+def _resolve_coverage_report(
+    project_root: pathlib.Path,
+    coverage_report: pathlib.Path | None,
+) -> pathlib.Path | None:
+    if coverage_report is not None:
+        return coverage_report if coverage_report.is_file() else None
+    env_value = os.environ.get(COVERAGE_REPORT_ENV)
+    if env_value:
+        env_path = pathlib.Path(env_value)
+        if env_path.is_file():
+            return env_path
+    candidate = project_root / _COVERAGE_REPORT_FILENAME
+    return candidate if candidate.is_file() else None
+
+
+def load_rule_context_from_project(
+    project_root: pathlib.Path,
+    *,
+    coverage_report: pathlib.Path | None = None,
+) -> dict[str, object]:
+    """Build a default evaluation context for *project_root*.
+
+    Measured coverage is read from a coverage.py JSON report (explicit
+    ``coverage_report`` argument, ``TEMPLATE_COVERAGE_JSON``, or
+    ``<project_root>/coverage.json``). Configured thresholds in
+    ``docs/manuscript/config.yaml`` are never copied into ``context["coverage"]``.
+    """
     manuscript_dir = manuscript_source_dir(project_root)
-    config_block = _load_strong_rules_config(manuscript_dir)
 
     # `manuscript_sections` must reflect ONLY the real `# `-level headings
     # detected in this project's own authored manuscript files. It must never be
@@ -523,7 +658,10 @@ def load_rule_context_from_project(project_root: pathlib.Path) -> dict[str, obje
     if bib_path.is_file():
         references = parse_bib_entries(bib_path.read_text(encoding="utf-8"))
 
-    coverage = config_block.get("coverage")
+    # Parse config.yaml for malformed-config diagnostics, but never treat its
+    # configured thresholds as measured coverage.
+    _load_strong_rules_config(manuscript_dir)
+
     forbidden_set = {"TODO", "FIXME", "Draft", "PLACEHOLDER", "Scratch", "Notes"}
     context: dict[str, object] = {
         "project_root": project_root,
@@ -531,6 +669,15 @@ def load_rule_context_from_project(project_root: pathlib.Path) -> dict[str, obje
         "forbidden_sections_found": [name for name in sections if name in forbidden_set],
         "references": references,
     }
-    if isinstance(coverage, dict):
-        context["coverage"] = coverage
+
+    report_path = _resolve_coverage_report(project_root, coverage_report)
+    if report_path is not None:
+        measured = load_coverage_measurements(report_path, package_name=project_root.name)
+        if measured:
+            context["coverage"] = measured
+    else:
+        logger.warning(
+            "strong rules: no coverage report found for %s — coverage thresholds will fail closed",
+            project_root,
+        )
     return context
