@@ -66,18 +66,18 @@ from template_pools_rules_tools.tools.tools_invoker import (
 )
 
 tools = discover_tools()
-# → [{"name": "template_code_executor", "manifest": {...}}, ...]
+# → [{"name": "template_code_executor", "path": ..., "manifest": {...}}, ...]
 
 eps = get_tool_entrypoints("template_code_executor")
 # → ["scripts/run.sh", "scripts/validate.sh"]
 
 result = validate_tool_scripts_exist("template_code_executor")
-# → {"status": "ok" | "partial" | "missing", "missing_scripts": [...]}
+# → {"tool": "template_code_executor", "entrypoints": [...], "missing": [...], "valid": bool}
 ```
 
-`discover_tools()` scans `tools/templates/` and returns one `ToolEntry` per subdirectory, regardless of whether a manifest is present: a directory with a parseable `tools.yaml` gets `manifest={...}`; a directory with no manifest, or one that fails to parse, gets `manifest=None` plus a logged warning. Discovery itself never raises and never drops a directory from the result — the *interpretation* of "not a real tool yet" is left to the caller (`get_tool_entrypoints()` and `validate_tool_scripts_exist()` both return an empty/`"missing"` result for a `None` manifest), which keeps discovery and validation as separate, independently testable concerns.
+`discover_tools()` scans `tools/templates/` and returns one `ToolEntry` per subdirectory, regardless of whether a manifest is present: a directory with a parseable `tools.yaml` gets `manifest={...}`; a directory with no manifest, or one that fails to parse, gets `manifest=None` plus a logged warning. Discovery itself never raises and never drops a directory from the result — the *interpretation* of "not a real tool yet" is left to the caller (`get_tool_entrypoints()` and `validate_tool_scripts_exist()` both return an empty collection or a `valid=False` result for a `None` manifest), which keeps discovery and validation as separate, independently testable concerns.
 
-`validate_tool_scripts_exist()` iterates over the manifest's `entrypoints` list and checks each path against the filesystem. It returns a structured result distinguishing between tools that are fully ready (`"ok"`), partially configured (`"partial"` — some scripts missing), and entirely absent (`"missing"`). In the current integration run, **{{TOOLS_DISCOVERED}} tools** were discovered (@fig:counts), all with valid manifests.
+`validate_tool_scripts_exist()` iterates over the manifest's `entrypoints` list and checks each path against the filesystem. It returns `{"tool": str, "entrypoints": list[str], "missing": list[str], "valid": bool}`: `valid` is true only when every declared entrypoint exists. In the current integration run, **{{TOOLS_DISCOVERED}} tools** were discovered (@fig:counts), all with valid manifests.
 
 ## Tool Discovery and Reproducibility
 
@@ -87,9 +87,9 @@ The tools layer contributes to reproducibility by making the *availability* of c
 
 Because every tool exposes the same discovery contract (manifest + entrypoint list), tools compose without any consumer-side special-casing. A pipeline stage that wants "any validator" can call `discover_tools()`, filter the result list on `manifest["type"] == "validator"`, and invoke whichever `template_validator`-typed tool it finds — without hard-coding `template_validator` by name. This composability comes with three failure modes that `tools_invoker` handles explicitly rather than leaving to the caller:
 
-1. **Manifest present, entrypoint missing.** `discover_tools()` finds a parseable `tools.yaml` declaring `scripts/run.sh`, but the file does not exist. `validate_tool_scripts_exist()` surfaces this as `status="partial"` with the specific missing path in `missing_scripts`, catching the defect at discovery time instead of waiting for a caller to try executing the script.
-2. **Manifest missing entirely.** A directory under `tools/templates/` exists but has no `tools.yaml`. `discover_tools()` still returns a `ToolEntry` for it (with `manifest=None`, so the caller can see it exists), but `get_tool_entrypoints()` and `validate_tool_scripts_exist()` both treat a `None` manifest as "not yet a tool," returning an empty collection or `"missing"` status without ever raising — this matters for partially-scaffolded work-in-progress tool directories created by a parallel agent.
-3. **Manifest malformed YAML.** The same graceful-degradation pattern from @sec:pools applies here: a parse error is caught and logged, and the offending tool is quietly excluded from the discovery result, leaving the pipeline free to continue with everything else it found.
+1. **Manifest present, entrypoint missing.** `discover_tools()` finds a parseable `tools.yaml` declaring `scripts/run.sh`, but the file does not exist. `validate_tool_scripts_exist()` surfaces this as `valid=False` with the specific missing path in `missing`, catching the defect at discovery time instead of waiting for a caller to try executing the script.
+2. **Manifest missing entirely.** A directory under `tools/templates/` exists but has no `tools.yaml`. `discover_tools()` still returns a `ToolEntry` for it (with `manifest=None`, so the caller can see it exists), but `get_tool_entrypoints()` and `validate_tool_scripts_exist()` both treat a `None` manifest as "not yet a tool," returning an empty collection or a `valid=False` result without ever raising — this matters for partially-scaffolded work-in-progress tool directories created by a parallel agent.
+3. **Manifest malformed YAML.** The same graceful-degradation pattern from @sec:pools applies here: a parse error is caught and logged, and the tool is still returned with `manifest=None` (so the caller can see it exists) rather than crashing discovery, leaving the pipeline free to continue with everything else it found.
 
 Each of these is a distinct, testable branch in `tests/tools/test_tools_invoker.py`, and each maps to one row of the resilience taxonomy in @fig:resilience.
 

@@ -6,6 +6,7 @@ Tests skip gracefully when tool directories are absent.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -236,6 +237,14 @@ class TestInvokeCodeExecutor:
     not _HAS_JSONSCHEMA, reason="validate.sh's real schema check requires the jsonschema package"
 )
 class TestInvokeValidator:
+    @staticmethod
+    def _validator_env() -> dict[str, str]:
+        env = os.environ.copy()
+        python_dir = str(pathlib.Path(sys.executable).resolve().parent)
+        env["PATH"] = os.pathsep.join([python_dir, env.get("PATH", "")])
+        env["TEMPLATE_PYTHON"] = sys.executable
+        return env
+
     def test_validate_sh_accepts_schema_conformant_document(self):
         payload = json.dumps({"name": "template_pools_rules_tools", "version": "1.0.0"})
         proc = subprocess.run(  # noqa: S603
@@ -244,6 +253,7 @@ class TestInvokeValidator:
             capture_output=True,
             text=True,
             timeout=15,
+            env=self._validator_env(),
         )
         assert proc.returncode == 0
         assert "VALID" in proc.stdout
@@ -262,6 +272,32 @@ class TestInvokeValidator:
             capture_output=True,
             text=True,
             timeout=15,
+            env=self._validator_env(),
         )
         assert proc.returncode == 1
         assert "INVALID" in proc.stdout
+
+    def test_validate_sh_prefers_project_venv_over_path_python3(self, tmp_path: pathlib.Path):
+        """A non-venv python3 earlier on PATH must not shadow the project venv."""
+        fake_bin = tmp_path / "bin"
+        fake_bin.mkdir()
+        fake_python = fake_bin / "python3"
+        fake_python.write_text(
+            "#!/bin/sh\necho 'fake python3 invoked' >&2\nexit 99\n", encoding="utf-8"
+        )
+        fake_python.chmod(0o755)
+        env = os.environ.copy()
+        env.pop("TEMPLATE_PYTHON", None)
+        env["PATH"] = os.pathsep.join([str(fake_bin), env.get("PATH", "")])
+        payload = json.dumps({"name": "template_pools_rules_tools", "version": "1.0.0"})
+        proc = subprocess.run(  # noqa: S603
+            ["bash", str(_VALIDATOR_VALIDATE_SH)],
+            input=payload,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            env=env,
+        )
+        assert proc.returncode == 0
+        assert "VALID" in proc.stdout
+        assert "fake python3 invoked" not in proc.stderr

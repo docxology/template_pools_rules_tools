@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 
@@ -13,13 +14,51 @@ from template_pools_rules_tools.rules.rules_applier import load_strong_rules
 from template_pools_rules_tools.rules.strong_rule_evaluator import (
     evaluate_strong_rule,
     evaluate_strong_rules,
+    load_coverage_measurements,
     load_rule_context_from_project,
 )
 
 _PROJECT_DIR = pathlib.Path(__file__).parents[2]
 
 
-def test_evaluate_strong_rules_passes_for_pools_project() -> None:
+def _write_coverage_report(
+    tmp_path: pathlib.Path,
+    *,
+    package_name: str | None = None,
+    infra_percent: int = 80,
+    package_percent: int = 99,
+    shim_percent: int = 91,
+) -> pathlib.Path:
+    """Write a minimal real coverage.py JSON report with known percentages."""
+
+    def entry(percent: int) -> dict[str, object]:
+        return {
+            "executed_lines": [],
+            "missing_lines": [],
+            "summary": {
+                "covered_lines": percent,
+                "num_statements": 100,
+                "covered_branches": 0,
+                "num_branches": 0,
+            },
+        }
+
+    resolved_package = package_name or _PROJECT_DIR.name
+    report = {
+        "meta": {"branch_coverage": True},
+        "files": {
+            "infrastructure/helpers.py": entry(infra_percent),
+            f"src/{resolved_package}/module.py": entry(package_percent),
+            "src/compat.py": entry(shim_percent),
+        },
+        "totals": {},
+    }
+    path = tmp_path / "coverage.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    return path
+
+
+def test_evaluate_strong_rules_passes_for_pools_project(tmp_path: pathlib.Path) -> None:
     """Regression pin against this project's OWN live tree, not a synthetic fixture.
 
     load_rule_context_from_project() parses this project's actual
@@ -29,16 +68,166 @@ def test_evaluate_strong_rules_passes_for_pools_project() -> None:
     can legitimately flip this red — that proves the semantic layer still
     runs against real content, it is not a frozen fixture to work around.
 
+    Measured coverage comes from a real coverage.py JSON report fixture; the
+    configured thresholds in config.yaml are never copied into the context.
+
     Only `template_project_rules` is pinned green here. See
     `test_evaluate_strong_rules_detects_real_missing_manuscript_sections` for
     why `template_manuscript_rules` genuinely (and correctly) fails today.
     """
-    context = load_rule_context_from_project(_PROJECT_DIR)
+    coverage_report = _write_coverage_report(tmp_path)
+    context = load_rule_context_from_project(_PROJECT_DIR, coverage_report=coverage_report)
     result = evaluate_strong_rules("template_project_rules", context)
     assert result["rule_set"] == "template_project_rules"
     assert isinstance(result["evaluations"], list)
     assert result["passed"] is True
     assert result["violation_count"] == 0
+
+
+def test_evaluate_strong_rules_flags_measured_coverage_below_threshold(
+    tmp_path: pathlib.Path,
+) -> None:
+    coverage_report = _write_coverage_report(
+        tmp_path,
+        infra_percent=50,
+        package_percent=80,
+        shim_percent=80,
+    )
+    context = load_rule_context_from_project(_PROJECT_DIR, coverage_report=coverage_report)
+    result = evaluate_strong_rules("template_project_rules", context)
+
+    assert result["passed"] is False
+    messages = {v["message"] for ev in result["evaluations"] for v in ev["violations"]}
+    assert "coverage.project_src 80.0% below minimum 90%" in messages
+    assert "coverage.public_api 80.0% below minimum 95%" in messages
+    assert "coverage.infrastructure 50.0% below minimum 60%" in messages
+
+
+def test_load_coverage_measurements_reads_real_report(tmp_path: pathlib.Path) -> None:
+    report = _write_coverage_report(tmp_path)
+    measured = load_coverage_measurements(report, package_name=_PROJECT_DIR.name)
+    assert measured == {
+        "infrastructure": 80.0,
+        "project_src": 95.0,
+        "public_api": 99.0,
+    }
+
+
+def test_load_rule_context_ignores_configured_coverage_thresholds(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Configured thresholds must never be copied into measured coverage."""
+    project = tmp_path / "demo"
+    manuscript = project / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
+    (manuscript / "config.yaml").write_text(
+        "project_config:\n"
+        "  strong_rules:\n"
+        "    coverage:\n"
+        "      infrastructure: 60\n"
+        "      project_src: 90\n"
+        "      public_api: 95\n",
+        encoding="utf-8",
+    )
+    context = load_rule_context_from_project(
+        project, coverage_report=tmp_path / "absent-coverage.json"
+    )
+    assert "coverage" not in context
+
+
+def test_load_coverage_measurements_handles_unreadable_and_malformed_reports(
+    tmp_path: pathlib.Path,
+) -> None:
+    assert load_coverage_measurements(tmp_path / "missing.json", package_name="demo") == {}
+
+    broken = tmp_path / "broken.json"
+    broken.write_text("{not json", encoding="utf-8")
+    assert load_coverage_measurements(broken, package_name="demo") == {}
+
+    non_dict = tmp_path / "list.json"
+    non_dict.write_text("[]", encoding="utf-8")
+    assert load_coverage_measurements(non_dict, package_name="demo") == {}
+
+    no_files = tmp_path / "no_files.json"
+    no_files.write_text(json.dumps({"meta": {}}), encoding="utf-8")
+    assert load_coverage_measurements(no_files, package_name="demo") == {}
+
+
+def test_load_coverage_measurements_normalizes_paths_and_skips_malformed_entries(
+    tmp_path: pathlib.Path,
+) -> None:
+    report = {
+        "files": {
+            "./projects/templates/demo/src/demo/core.py": {
+                "summary": {"covered_lines": 40, "num_statements": 50}
+            },
+            "src/shim.py": {"summary": {"covered_lines": 10, "num_statements": 10}},
+            "infrastructure/shared.py": {"summary": {"covered_lines": 5, "num_statements": 10}},
+            "not-a-dict": [],
+            "no-summary.py": {},
+            "bad-summary.py": {"summary": {"covered_lines": "x", "num_statements": 10}},
+        }
+    }
+    path = tmp_path / "coverage.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    measured = load_coverage_measurements(path, package_name="demo")
+
+    assert measured["infrastructure"] == 50.0
+    assert measured["project_src"] == round((40 + 10) / (50 + 10) * 100, 2)
+    assert measured["public_api"] == 80.0
+
+
+def test_load_coverage_measurements_omits_categories_without_statements(
+    tmp_path: pathlib.Path,
+) -> None:
+    report = {
+        "files": {"src/demo/zero.py": {"summary": {"covered_lines": 0, "num_statements": 0}}}
+    }
+    path = tmp_path / "coverage.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert load_coverage_measurements(path, package_name="demo") == {}
+
+
+def test_load_rule_context_uses_coverage_report_env_var(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = tmp_path / "demo"
+    project.mkdir()
+    report = _write_coverage_report(project, package_name="demo")
+    monkeypatch.setenv("TEMPLATE_COVERAGE_JSON", str(report))
+    context = load_rule_context_from_project(project)
+    assert context["coverage"] == {
+        "infrastructure": 80.0,
+        "project_src": 95.0,
+        "public_api": 99.0,
+    }
+
+
+def test_load_rule_context_uses_default_coverage_json(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = tmp_path / "demo"
+    project.mkdir()
+    _write_coverage_report(project, package_name="demo")
+    monkeypatch.delenv("TEMPLATE_COVERAGE_JSON", raising=False)
+    context = load_rule_context_from_project(project)
+    assert context["coverage"] == {
+        "infrastructure": 80.0,
+        "project_src": 95.0,
+        "public_api": 99.0,
+    }
+
+
+def test_load_rule_context_missing_explicit_coverage_report_fails_closed(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = tmp_path / "demo"
+    project.mkdir()
+    monkeypatch.delenv("TEMPLATE_COVERAGE_JSON", raising=False)
+    context = load_rule_context_from_project(
+        project, coverage_report=project / "absent-coverage.json"
+    )
+    assert "coverage" not in context
 
 
 def test_evaluate_strong_rules_detects_real_missing_manuscript_sections() -> None:
@@ -101,8 +290,10 @@ def test_module_structure_flags_missing_src(tmp_path: pathlib.Path) -> None:
     assert any("src/ directory missing" in v["message"] for v in evaluation["violations"])
 
 
-def test_load_rule_context_includes_manuscript_sections() -> None:
-    context = load_rule_context_from_project(_PROJECT_DIR)
+def test_load_rule_context_includes_manuscript_sections(tmp_path: pathlib.Path) -> None:
+    context = load_rule_context_from_project(
+        _PROJECT_DIR, coverage_report=tmp_path / "absent-coverage.json"
+    )
     sections = context.get("manuscript_sections")
     assert isinstance(sections, list)
     assert "Abstract" in sections
@@ -111,8 +302,7 @@ def test_load_rule_context_includes_manuscript_sections() -> None:
     # (it is generated at render time from references.bib) — it must NOT
     # appear here just because config.yaml's canonical_sections lists it.
     assert "References" not in sections
-    coverage = context.get("coverage")
-    assert isinstance(coverage, dict)
+    assert "coverage" not in context
     references = context.get("references")
     assert isinstance(references, list)
     assert references
@@ -382,8 +572,10 @@ def test_module_structure_flags_nested_extensionless_forbidden_pattern(
     )
 
 
-def test_load_rule_context_reads_docs_manuscript_layout() -> None:
-    context = load_rule_context_from_project(_PROJECT_DIR)
+def test_load_rule_context_reads_docs_manuscript_layout(tmp_path: pathlib.Path) -> None:
+    context = load_rule_context_from_project(
+        _PROJECT_DIR, coverage_report=tmp_path / "absent-coverage.json"
+    )
     assert context["manuscript_sections"] == [
         "Pools, Rules, and Tools: A Template-Integrated Resource Architecture",
         "Abstract",
@@ -395,11 +587,7 @@ def test_load_rule_context_reads_docs_manuscript_layout() -> None:
         "Conclusion",
     ]
     assert len(context["references"]) == 12
-    assert context["coverage"] == {
-        "infrastructure": 60,
-        "project_src": 90,
-        "public_api": 95,
-    }
+    assert "coverage" not in context
 
 
 def test_load_rule_context_does_not_inject_canonical_section_without_real_heading(
@@ -427,7 +615,9 @@ def test_load_rule_context_does_not_inject_canonical_section_without_real_headin
 
 
 def test_load_rule_context_handles_missing_manuscript_dir(tmp_path: pathlib.Path) -> None:
-    context = load_rule_context_from_project(tmp_path)
+    context = load_rule_context_from_project(
+        tmp_path, coverage_report=tmp_path / "absent-coverage.json"
+    )
     assert context["manuscript_sections"] == []
     assert context["references"] == []
     assert "coverage" not in context
@@ -469,22 +659,25 @@ def test_evaluate_strong_rule_module_structure_missing_project_root() -> None:
     assert evaluation["violations"] == []
 
 
-@pytest.mark.parametrize("filename", ["coverage-gate.yaml", "reference-schema.yaml"])
-def test_missing_context_key_vacuous_pass(filename: str) -> None:
-    """coverage_threshold and reference_schema both degrade to a vacuous pass
-    when their required context key is absent entirely (as opposed to present
-    but empty) — distinct from section_schema, whose vacuous-pass path is
-    already covered elsewhere."""
-    rule_set = (
-        "template_project_rules"
-        if filename == "coverage-gate.yaml"
-        else "template_manuscript_rules"
-    )
-    strong = load_strong_rules(rule_set)
-    rule = next(entry for entry in strong if entry["filename"] == filename)
+def test_reference_schema_missing_context_key_is_vacuous() -> None:
+    """reference_schema degrades to a vacuous pass when its context key is absent."""
+    strong = load_strong_rules("template_manuscript_rules")
+    rule = next(entry for entry in strong if entry["filename"] == "reference-schema.yaml")
     evaluation = evaluate_strong_rule(rule, {})
     assert evaluation["passed"] is True
     assert evaluation["violations"] == []
+
+
+def test_coverage_threshold_missing_measurement_is_not_vacuous() -> None:
+    """A missing coverage report must fail closed, never silently pass."""
+    strong = load_strong_rules("template_project_rules")
+    rule = next(entry for entry in strong if entry["filename"] == "coverage-gate.yaml")
+    evaluation = evaluate_strong_rule(rule, {})
+    assert evaluation["passed"] is False
+    assert any(
+        "coverage measurement not provided in context" in v["message"]
+        for v in evaluation["violations"]
+    )
 
 
 def test_section_schema_skips_malformed_required_section_entries() -> None:

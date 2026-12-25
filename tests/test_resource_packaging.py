@@ -1,5 +1,7 @@
 """Actual public resource admission for standalone wheel builds."""
 
+import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -93,3 +95,21 @@ def test_resource_bundle_refuses_ancestor_redirection(tmp_path: Path, boundary: 
         bundle_public_resources(project, destination)
     assert sentinel.read_text() == "private sentinel"
     assert {path.name for path in external.iterdir()} == {sentinel.name}
+
+
+def test_export_and_publication_manifests_match_disk() -> None:
+    project = Path(__file__).resolve().parents[1]
+    export = json.loads((project / ".template-export.json").read_text(encoding="utf-8"))
+    publication = json.loads(
+        (project / ".template-publication-tree.json").read_text(encoding="utf-8")
+    )
+
+    assert export["files"]
+    for relative, expected in export["files"].items():
+        actual = hashlib.sha256((project / relative).read_bytes()).hexdigest()
+        assert actual == expected, relative
+
+    assert set(export["files"]) | {".template-export.json"} == set(publication["files"])
+    for relative, entry in publication["files"].items():
+        actual = hashlib.sha256((project / relative).read_bytes()).hexdigest()
+        assert actual == entry["sha256"], relative

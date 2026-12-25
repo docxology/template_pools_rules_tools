@@ -2,32 +2,41 @@
 
 ## Standalone smoke check
 
-Install Python 3.11 or newer and uv. Run the following at this repository's
-root. Use a disposable checkout for regeneration because scripts write into
-`output/`, which includes tracked publication artifacts.
+This repository requires Python 3.14 or newer and `uv`. A standalone export
+carries its declared public resources under
+`_template_resources/{fonds,rules,tools}/templates/`, and the package depends on
+the genuine matching `research-project-template` SDK wheel rather than the
+source-only monorepo path in `pyproject.toml`.
+
+Set `TEMPLATE_SDK_WHEEL` to the absolute path of the genuine SDK wheel that
+matches the pinned version, then prepare the project virtualenv from the
+standalone project root. Use a disposable checkout for regeneration because
+scripts write into `output/`, which includes tracked publication artifacts.
 
 ```sh
-uv sync --locked --extra dev
-uv run python scripts/01_validate_sources.py
-uv run python scripts/02_run_integration.py
-uv run python scripts/03_generate_manuscript.py
-uv run python scripts/04_validate_strong_rules.py
+: "${TEMPLATE_SDK_WHEEL:?Set the absolute path to the genuine matching SDK wheel}"
+uv venv --python 3.14 .venv
+uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
+.venv/bin/python -I -m pytest tests/ --cov=src --cov-branch --cov-report=json --cov-fail-under=90
+.venv/bin/python scripts/01_validate_sources.py
+.venv/bin/python scripts/02_run_integration.py
+.venv/bin/python scripts/03_generate_manuscript.py
+.venv/bin/python scripts/04_validate_strong_rules.py
 ```
 
-To run this smoke check with CPython 3.15 on Linux x86-64, use
-`uv sync --locked --python 3.15 --extra dev` for the first command.
+To run the same check with CPython 3.15, use
+`uv venv --python 3.15 .venv` for the environment step.
 
-The standalone checkout exercises the readers' missing-resource behavior.
-The integration uses bundled `_template_resources/<layer>/templates/` if
-present, then uses the shared layer in the Template workspace layout. A bare
-clone has no shared resources. Its smoke run logs missing inputs and emits
-the results for that environment, including when the clone sits directly
-under a top-level directory such as `/workspace`. Use the complete Template
-checkout below to reproduce the full resource counts and run the coverage gate.
+The complete `_template_resources/` bundle is mandatory. Missing, private, or
+symlinked resources fail the acceptance gate; they are not a reduced smoke-run
+condition. The coverage JSON report produced by `pytest --cov-report=json`
+feeds the strong-rule coverage gate evaluated by
+`scripts/04_validate_strong_rules.py`.
 
 ## Full integration and render
 
-Use Python 3.14 for the full integration and render. The verified run used
+Use Python 3.14 for the full integration and render (3.15 is also supported for
+the project test profile). The verified run used
 Python 3.14.10. Install uv, jq, GNU `timeout` or `gtimeout`, Pandoc 3.14,
 pandoc-crossref v0.3.26b, and XeLaTeX with the
 [Template TeX packages](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/README.md#L565-L574).
@@ -46,7 +55,8 @@ git -C "$POOLS_CHECKOUT" worktree add --detach "$PWD/$project" HEAD
 export SOURCE_DATE_EPOCH="$(git -C "$project" show -s --format=%ct HEAD)"
 mv "$project/output" "$(mktemp -d)/published-output"
 
-uv run pytest "$project/tests" --cov="$project/src" --cov-fail-under=90
+uv run pytest "$project/tests" --cov="$project/src" --cov-fail-under=90 \
+  --cov-report=json:"$project/coverage.json"
 for script in "$project"/scripts/0[1-5]_*.py; do
   uv run python "$script" || exit $?
 done

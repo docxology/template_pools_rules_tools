@@ -6,20 +6,20 @@ The three resource layers described in @sec:pools, @sec:rules, and @sec:tools ar
 
 ```
 run_integration_demo()
-  ├── read_bibliography_fond()       → {"manifest": ..., "bibtex": ..., "csv_rows": [...]}
+  ├── read_bibliography_fond()       → {"manifest": ..., "bib_text": ..., "csv_rows": [...]}
   ├── read_contacts_fond()           → {"manifest": ..., "contacts": [...]}
   ├── read_datasets_fond()           → {"manifest": ..., "datasets": [...]}
   ├── validate_against_rules("template_project_rules")    → {"status": "ok", ...}
   ├── validate_against_rules("template_manuscript_rules") → {"status": "ok", ...}
-  ├── discover_tools()               → [{"name": ..., "manifest": ...}, ...]
-  └── validate_tool_scripts_exist(<each tool>)            → {"status": "ok", ...}
+  ├── discover_tools()               → [{"name": ..., "path": ..., "manifest": ...}, ...]
+  └── validate_tool_scripts_exist(<each tool>)            → {"tool": ..., "entrypoints": [...], "missing": [...], "valid": bool}
 ```
 
 The function returns a top-level dict with keys `fonds`, `rules`, `tools`, and `summary`. The `summary` sub-dict provides the counts that populate manuscript tokens.
 
 ## Manuscript Variable Tokens
 
-The token injection system bridges the integration pipeline and the manuscript prose. Tokens use double-brace syntax: `{{FONDS_LOADED}}` expands to the integer count of fonds successfully loaded during the most recent integration run. Tokens are resolved by `scripts/03_generate_manuscript.py`, which reads `output/data/manuscript_variables.json` and substitutes each token before the manuscript is passed to the rendering engine.
+The token injection system bridges the integration pipeline and the manuscript prose. Tokens use double-brace syntax: `{{FONDS_LOADED}}` expands to the integer count of fonds successfully loaded during the most recent integration run. `scripts/03_generate_manuscript.py` writes the token values to `output/data/manuscript_variables.json`; `scripts/z_generate_manuscript_variables.py` substitutes each token into `output/manuscript/` immediately before the manuscript is passed to the rendering engine.
 
 ![Runtime integration counts from manuscript_variables.json. Bars show fonds loaded, rule sets validated, and tools discovered during a single pipeline run.](figures/resource_counts.png){#fig:counts width=75%}
 
@@ -32,7 +32,7 @@ The current `manuscript_variables.json` contains the following summary values (s
 | `{{TOOLS_DISCOVERED}}` | {{TOOLS_DISCOVERED}} |
 | `{{BIB_ENTRIES}}` | {{BIB_ENTRIES}} |
 
-This table is itself token-injected: the values shown are those produced by the pipeline, not hard-coded by the manuscript author. If the pipeline results change — for example, because a new fond is added — re-running `scripts/03_generate_manuscript.py` updates the manuscript automatically, without manual editing. This property is central to reproducibility: the manuscript's quantitative claims are always consistent with the code that generated them [@Stodden2016enhancing].
+This table is itself token-injected: the values shown are those produced by the pipeline, not hard-coded by the manuscript author. If the pipeline results change — for example, because a new fond is added — re-running `scripts/03_generate_manuscript.py` refreshes the variable file and `scripts/z_generate_manuscript_variables.py` re-injects the resolved manuscript automatically, without manual editing. This property is central to reproducibility: the manuscript's quantitative claims are always consistent with the code that generated them [@Stodden2016enhancing].
 
 ## Methods: The Script Pipeline
 
@@ -63,7 +63,7 @@ The integration layer enforces resilience at three levels, corresponding to the 
 
 2. **Schema malformation**: A manifest may be present but contain invalid YAML or missing required fields. Readers catch `yaml.YAMLError` and return a degraded result (`status="partial"` in rule validation; `None` in fond reading) rather than propagating the parse error.
 
-3. **Script absence**: A tool may declare entrypoints in its manifest that have not yet been created. `validate_tool_scripts_exist()` detects this at discovery time and returns `status="partial"` with a list of missing script paths, so the pipeline can report the defect without attempting to invoke a non-existent script.
+3. **Script absence**: A tool may declare entrypoints in its manifest that have not yet been created. `validate_tool_scripts_exist()` detects this at discovery time and returns `valid=False` with the missing script paths in `missing`, so the pipeline can report the defect without attempting to invoke a non-existent script.
 
 ![The integration layer's three-level resilience design: resource absence, schema malformation, and script absence, each with its own graceful-degradation response.](figures/resilience_layers.png){#fig:resilience width=85%}
 

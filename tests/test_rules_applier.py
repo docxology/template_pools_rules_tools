@@ -152,6 +152,10 @@ class TestLoadStrongRulesProject:
             "project-source-coverage-threshold": coverage["project_src"],
             "public-api-coverage-threshold": coverage["public_api"],
         }
+        for claim in payload["claims"]:
+            artifact_path = claim["artifact_path"]
+            assert isinstance(artifact_path, str)
+            assert (_PROJECT_ROOT / artifact_path).is_file(), artifact_path
 
 
 @pytest.mark.skipif(

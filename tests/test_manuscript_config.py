@@ -23,3 +23,20 @@ def test_manuscript_config_has_no_invalid_arxiv_placeholder() -> None:
         month = int(match.group("yymm")[2:])
         assert 1 <= month <= 12, f"invalid arXiv month in preprint_id: {preprint_id!r}"
     assert preprint_id != "2026.00000"
+
+
+def test_manuscript_docs_match_current_api_and_paths() -> None:
+    docs = PROJECT / "docs" / "manuscript"
+    integration = (docs / "06_integration.md").read_text(encoding="utf-8")
+    tools = (docs / "05_tools.md").read_text(encoding="utf-8")
+    rules = (docs / "04_rules.md").read_text(encoding="utf-8")
+    frontmatter = (docs / "00_frontmatter.md").read_text(encoding="utf-8")
+
+    assert '"bib_text"' in integration
+    assert "missing_scripts" not in integration
+    assert "missing_scripts" not in tools
+    assert '"valid": bool' in tools
+    assert "soft_count" not in rules
+    assert "strong_count" not in rules
+    assert "docs/manuscript/figures/" in frontmatter
+    assert "`manuscript/figures/`" not in frontmatter

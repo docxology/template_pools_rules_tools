@@ -55,7 +55,7 @@ This rule set governs software projects throughout the template repository. Its 
 | File | Constraint |
 |---|---|
 | `strong/coverage-gate.yaml` | Minimum coverage: infrastructure 60%, project `src/` 90%, public API 95% |
-| `strong/module-structure.yaml` | Required directory layout: `src/`, `tests/`, `scripts/`, `manuscript/` |
+| `strong/module-structure.yaml` | Required `src/` markers (`py.typed`, `__init__.py`), forbidden patterns, and maximum source depth |
 
 Its soft rules provide guidance on code style, commit message conventions, and pull-request labelling.
 
@@ -84,7 +84,7 @@ from template_pools_rules_tools.rules.rules_applier import (
 soft   = load_soft_rules("template_project_rules")    # list[dict]
 strong = load_strong_rules("template_project_rules")  # list[dict]
 result = validate_against_rules("template_project_rules")
-# → {"status": "ok" | "partial" | "missing", "soft_count": N, "strong_count": N}
+# → {"status": "ok" | "partial" | "missing", "soft_rules_count": N, "strong_rules_count": N, ...}
 ```
 
 `validate_against_rules()` performs two checks: (1) the `rules.yaml` manifest is parseable YAML; (2) every rule file in `soft/` and `strong/` is parseable YAML. It returns a status of `"ok"` when both checks pass, `"partial"` when the manifest exists but some rule files are missing or malformed, and `"missing"` when the rule set directory is absent entirely. This graduated status enables the integration pipeline to distinguish between a rule set that has not yet been created (acceptable during active development) and one that is present but broken (actionable defect).
@@ -98,22 +98,25 @@ Strong rule validation counts are injected into the manuscript through the token
 `validate_against_rules()` (described above) performs *structural* validation only: it confirms that `rules.yaml` and every file in `soft/`/`strong/` parse as YAML. It does not check whether the constraints those strong-rule files declare are actually satisfied by the current project. That semantic layer lives in a separate module, `src/template_pools_rules_tools/rules/strong_rule_evaluator.py`, exposed via `scripts/04_validate_strong_rules.py`:
 
 ```python
+from pathlib import Path
+
 from template_pools_rules_tools.rules.strong_rule_evaluator import evaluate_strong_rules, load_rule_context_from_project
 
-context = load_rule_context_from_project(project_root)
+context = load_rule_context_from_project(project_root, coverage_report=Path("coverage.json"))
 result = evaluate_strong_rules("template_project_rules", context)
 # → {"rule_set": ..., "evaluations": [...], "passed": bool, "violation_count": int}
 ```
 
-`evaluate_strong_rules()` dispatches each strong-rule YAML file to a rule-kind-specific evaluator function keyed by its declared kind, via a small dispatch table covering all four strong-rule kinds that exist across both rule sets:
+`evaluate_strong_rules()` dispatches each strong-rule YAML file to a rule-kind-specific evaluator function keyed by its declared kind, via a small dispatch table covering the five strong-rule evaluators (including `manifest_freshness`):
 
 | Kind | Evaluator | Checks |
 |---|---|---|
-| `coverage_threshold` | `_evaluate_coverage_threshold` | Measured coverage percentages (from `context["coverage"]`) against each constraint's declared `minimum_line_coverage` |
-| `module_structure` | `_evaluate_module_structure` | Required project directory layout (`src/`, `tests/`, `scripts/`, `manuscript/`) actually exists |
+| `coverage_threshold` | `_evaluate_coverage_threshold` | Measured coverage percentages (from `context["coverage"]`, read from a coverage.py JSON report) against each key in the rule's `constraints` mapping |
+| `module_structure` | `_evaluate_module_structure` | Required `src/` markers (`py.typed`, `__init__.py`), forbidden patterns, and maximum source depth |
 | `section_schema` | `_evaluate_section_schema` | Required manuscript sections, ordering, and forbidden placeholder headings (`TODO`, `Draft`, etc.) |
 | `reference_schema` | `_evaluate_reference_schema` | Required BibTeX fields and cite-key format constraints on every parsed reference entry |
+| `manifest_freshness` | `_evaluate_manifest_freshness` | Flags fonds whose `data/` files changed after `fonds.yaml` was last modified |
 
-Each evaluator distinguishes structured violation *reasons* rather than collapsing everything to a boolean — for example, `coverage_threshold` reports separately whether a key was absent from context (a context-completeness issue), non-numeric (a context-shape issue), or numeric-but-below-minimum (a genuine rule violation). This is what lets the pipeline tell a maintainer *why* a rule failed, not merely *that* it failed — directly addressing the "actionable defect" distinction introduced in the previous section.
+Each evaluator distinguishes structured violation *reasons* rather than collapsing everything to a boolean — for example, `coverage_threshold` reports separately whether a key was absent from context (a context-completeness issue), non-numeric (a context-shape issue), or numeric-but-below-minimum (a genuine rule violation), and fails closed when no measured coverage report is available. Configured thresholds in `docs/manuscript/config.yaml` are never copied into `context["coverage"]`. This is what lets the pipeline tell a maintainer *why* a rule failed, not merely *that* it failed — directly addressing the "actionable defect" distinction introduced in the previous section.
 
-Crucially, `section_schema` and `reference_schema` are not evaluated against synthetic fixtures — `load_rule_context_from_project()` (in `scripts/04_validate_strong_rules.py`) builds their context by parsing *this project's own, current* `manuscript/references.bib` into structured reference entries and extracting the real `# `-level headings from every file under `manuscript/*.md`. Running `uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py` therefore semantically validates this exact manuscript's own bibliography and section structure, live, on every invocation — re-run that command to see the current evaluation and violation counts rather than trusting a number printed here, since either count can legitimately change as the manuscript grows.
+Crucially, `section_schema` and `reference_schema` are not evaluated against synthetic fixtures — `load_rule_context_from_project()` (in `scripts/04_validate_strong_rules.py`) builds their context by parsing *this project's own, current* `docs/manuscript/references.bib` into structured reference entries and extracting the real `# `-level headings from every file under `docs/manuscript/*.md`. Running `uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py` therefore semantically validates this exact manuscript's own bibliography and section structure, live, on every invocation — re-run that command to see the current evaluation and violation counts rather than trusting a number printed here, since either count can legitimately change as the manuscript grows.

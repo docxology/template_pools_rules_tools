@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 """04_validate_strong_rules.py — Semantic evaluation of strong rule schemas.
 
+Coverage thresholds are evaluated against measured coverage read from a
+coverage.py JSON report (``pytest --cov=src --cov-report=json``). Pass the
+report with ``--coverage-json``, ``TEMPLATE_COVERAGE_JSON``, or place it at
+``<project>/coverage.json``. Missing measurements fail closed.
+
 Run from the repository root:
     uv run python projects/templates/template_pools_rules_tools/scripts/04_validate_strong_rules.py
 """
 
 from __future__ import annotations
 
+import argparse
 import logging
+import os
 import pathlib
 import sys
 
@@ -15,6 +22,7 @@ _PROJECT_DIR = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_PROJECT_DIR))
 
 from template_pools_rules_tools.rules.strong_rule_evaluator import (  # noqa: E402
+    COVERAGE_REPORT_ENV,
     evaluate_strong_rules,
     load_rule_context_from_project,
 )
@@ -38,9 +46,50 @@ def _is_non_imrad_manuscript(context: dict[str, object]) -> bool:
     return not imrad_sections.intersection(sections)
 
 
-def main() -> int:
+def _resolve_coverage_report(explicit: pathlib.Path | None) -> pathlib.Path | None:
+    if explicit is not None:
+        return explicit if explicit.is_file() else None
+    env_value = os.environ.get(COVERAGE_REPORT_ENV)
+    if env_value:
+        candidate = pathlib.Path(env_value)
+        if candidate.is_file():
+            return candidate
+    default = _PROJECT_DIR / "coverage.json"
+    return default if default.is_file() else None
+
+
+def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
-    context = load_rule_context_from_project(_PROJECT_DIR)
+    parser = argparse.ArgumentParser(description="Evaluate strong rules semantically")
+    parser.add_argument(
+        "--coverage-json",
+        type=pathlib.Path,
+        default=None,
+        help=(
+            "coverage.py JSON report used for measured coverage "
+            "(default: $TEMPLATE_COVERAGE_JSON or coverage.json)"
+        ),
+    )
+    args = parser.parse_args(argv)
+
+    coverage_report = _resolve_coverage_report(args.coverage_json)
+    if coverage_report is None:
+        print(
+            "Coverage measurement unavailable: generate a report with "
+            "`pytest --cov=src --cov-report=json` and pass --coverage-json, "
+            f"set {COVERAGE_REPORT_ENV}, or place it at {_PROJECT_DIR / 'coverage.json'}.",
+            file=sys.stderr,
+        )
+        return 1
+
+    context = load_rule_context_from_project(_PROJECT_DIR, coverage_report=coverage_report)
+    measured = context.get("coverage")
+    if isinstance(measured, dict):
+        print(f"Measured coverage ({coverage_report}):")
+        for key in sorted(measured):
+            print(f"  {key}: {measured[key]}%")
+        print()
+
     errors: list[str] = []
     warnings: list[str] = []
 

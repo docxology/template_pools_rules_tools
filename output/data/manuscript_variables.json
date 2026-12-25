@@ -14,7 +14,7 @@
   "COVER_FIGURES": "1",
   "TOTAL_FIGURES": "9",
   "SRC_MODULES": "27",
-  "TEST_FILES": "24",
+  "TEST_FILES": "26",
   "ORCHESTRATION_SCRIPTS": "6",
   "TOOL_NAMES": "template_code_executor, template_model, template_skill, template_validator"
 }
