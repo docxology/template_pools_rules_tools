@@ -75,3 +75,6 @@ render:
 # preamble, or the two declarations conflict).
 metadata:
   geometry: "a4paper,margin=1.6cm,top=1.8cm,bottom=1.8cm"
+
+files:
+  - 00_standard_overview.md
