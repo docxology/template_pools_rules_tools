@@ -1,5 +1,7 @@
 """template_pools_rules_tools — public API."""
 
+__version__ = "2.0.0"
+
 from .figures import (
     all_figures,
     generate_architecture_overview,
