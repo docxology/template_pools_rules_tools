@@ -191,3 +191,7 @@ Default CI builds this template's wheel and runs focused behavioral tests. Furth
 hardening can add standalone resource portability, policy faults and interrupted mirror publication. The complete suites and native/provider acceptance remain opt-in;
 see [functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md) for commands
 and the evidence each lane establishes.
+
+## License and citation
+
+Released under the CC-BY-4.0 License (`LICENSE`). Cite via [`CITATION.cff`](CITATION.cff); the documentation lives under [`docs/`](docs/README.md) and the code is tested in [`tests/`](tests/).
