@@ -132,3 +132,5 @@ __all__ = [
     "validate_resource_directory",
     "validate_resource_manifest",
 ]
+
+__version__ = "2.0.0"
