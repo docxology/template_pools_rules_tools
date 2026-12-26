@@ -13,12 +13,40 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out pinned Template SDK source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.12'
-      - name: Run tests
+          repository: docxology/template
+          ref: 87704feae0a4490ef7dad9c931d268e8c30273c2
+          path: template-sdk
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - name: Check lockfile metadata
+        run: uv lock --check
+      - name: Build pinned Template SDK wheel
+        run: uv build --wheel --out-dir "$RUNNER_TEMP/sdk-dist" template-sdk
+      - name: Prepare standalone environment with genuine SDK wheel
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install pytest pyyaml
-          python -m pytest -q
+          uv venv --python 3.14 .venv
+          uv pip install --python .venv/bin/python "$RUNNER_TEMP"/sdk-dist/*.whl ".[dev]"
+      - name: Verify standalone script inputs
+        run: |
+          test -f run.sh
+          test -f scripts/01_validate_sources.py
+          test -f scripts/02_run_integration.py
+          test -f scripts/03_generate_manuscript.py
+          test -f scripts/04_validate_strong_rules.py
+          test -f scripts/05_generate_figures.py
+          test -d _template_resources/fonds/templates
+          test -d _template_resources/rules/templates
+          test -d _template_resources/tools/templates
+      - name: Tests with coverage gate
+        run: .venv/bin/python -I -m pytest tests/ --cov=src --cov-fail-under=90 --cov-report=term-missing
+      - name: Validate integration scripts
+        run: |
+          .venv/bin/python scripts/01_validate_sources.py
+          .venv/bin/python scripts/02_run_integration.py

@@ -48,6 +48,7 @@ reduced coverage is not the current acceptance contract.
 
 ## Documentation in this tree
 
+- [`api/README.md`](api/README.md) — API and CLI index ([agent notes](api/AGENTS.md)).
 - [`AGENTS.md`](AGENTS.md) — agent-facing layout and conventions.
 - Resource-pool conventions: `fonds/AGENTS.md`, `rules/AGENTS.md`,
   `tools/AGENTS.md` at the monorepo root (linked from the repo AGENTS.md).
