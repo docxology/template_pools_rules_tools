@@ -13,3 +13,11 @@ All notable changes to `template_pools_rules_tools` are documented here. The for
 - Docxology public-repository standard surfaces: `docs/`, `docs/manuscript/`,
   `docs/api/`, `docs/guides/`, verification notes, citation metadata, tests/CI
   baseline, and version alignment.
+
+## [1.0.0] - 2025-12-16
+
+### Added
+
+- Initial prior published release of the Pools, Rules, and Tools resource
+  integration exemplar (fonds/rules/tools readers, strong-rule evaluator,
+  figures, and manuscript configuration).
