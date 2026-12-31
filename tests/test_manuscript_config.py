@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 
@@ -9,6 +10,17 @@ import yaml
 
 PROJECT = pathlib.Path(__file__).resolve().parents[1]
 ARXIV_ID = re.compile(r"^(?P<yymm>\d{4})\.(?P<num>\d{5})(?:v\d+)?$")
+
+
+def test_citations_describe_the_published_edition() -> None:
+    config = yaml.safe_load((PROJECT / "docs/manuscript/config.yaml").read_text(encoding="utf-8"))
+    publication = config["publication"]
+    version = publication["last_published_version"]
+    citation = yaml.safe_load((PROJECT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert citation["version"] == version
+    for name in ("codemeta.json", ".zenodo.json"):
+        metadata = json.loads((PROJECT / name).read_text(encoding="utf-8"))
+        assert metadata["version"] == version, name
 
 
 def test_manuscript_config_has_no_invalid_arxiv_placeholder() -> None:

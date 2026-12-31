@@ -6,7 +6,12 @@ All notable changes to `template_pools_rules_tools` are documented here. The for
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-26
+### Fixed
+
+- Limit the wheel to the public package and its bundled resources. Legacy modules in `src/` stay in the checkout.
+- Restore the published 1.0.0 citation while 2.0.0 is in preparation.
+
+## [2.0.0] - Unreleased
 
 ### Added
 
