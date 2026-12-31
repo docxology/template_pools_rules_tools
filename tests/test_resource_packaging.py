@@ -2,11 +2,26 @@
 
 import hashlib
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from template_pools_rules_tools.resource_paths import bundle_public_resources, public_resource_root
+
+
+def test_wheel_discovers_only_the_public_package() -> None:
+    project = Path(__file__).resolve().parents[1]
+    config = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
+    setuptools = config["tool"]["setuptools"]
+    assert setuptools["py-modules"] == []
+    discovery = setuptools["packages"]["find"]
+    assert discovery["where"] == ["src"]
+    assert set(discovery["include"]) == {
+        "template_pools_rules_tools",
+        "template_pools_rules_tools.*",
+    }
+    assert discovery["namespaces"] is False
 
 
 def _resources(root: Path) -> None:
